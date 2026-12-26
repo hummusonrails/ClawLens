@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a vulnerability privately
+    url: https://yalladevrel.com/clawlens.html#security
+    about: Keep sensitive reports, credentials and private reading material out of public issues.
+  - name: Setup help and user guide
+    url: https://yalladevrel.com/clawlens.html
+    about: Try the reader, connect your server or set up G2.

@@ -1,0 +1,52 @@
+name: Report a problem
+description: Help us reproduce a problem with the app, displays, bridge or build.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping. This report is public. Use an example reading or invented text.
+        Please send security issues through the Security tab instead.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where did it happen?
+      options:
+        - Boards, customization or local tools
+        - Second assistant or handoff
+        - Interactive board or audience screen
+        - Reading or import
+        - Accessibility
+        - OpenClaw connection
+        - G2 or Even setup
+        - Voice bridge
+        - Build or tests
+        - Documentation
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: App or source version
+      description: Include iOS, Xcode or Go version if relevant. Omit device IDs and server addresses.
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we reproduce it?
+      placeholder: Start with The blue hour. Tap the bookmark…
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What did you expect and what happened instead?
+      description: Say whether this was on a simulator, iPhone or physical glasses.
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Before posting
+      options:
+        - label: I removed personal data, credentials, private network details, raw logs and copyrighted material.
+          required: true

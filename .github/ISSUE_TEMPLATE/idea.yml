@@ -1,0 +1,27 @@
+name: Suggest an improvement
+description: Describe a task you would like to make easier.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Suggestions for documentation and accessibility are welcome.
+        This is public. Leave out private content, logs, credentials and server addresses.
+  - type: textarea
+    id: need
+    attributes:
+      label: What are you trying to do?
+      description: Describe the task and where you get stuck.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What would a good result look like?
+      description: A short example or a sketch using invented data is enough.
+    validations:
+      required: true
+  - type: textarea
+    id: impact
+    attributes:
+      label: Would it change permissions or where data goes?

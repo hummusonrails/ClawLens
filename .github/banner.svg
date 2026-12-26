@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 320" role="img" aria-labelledby="title desc">
+  <title id="title">ClawLens</title>
+  <desc id="desc">A green arc and orange dot over the first light of day. OpenClaw on your G2.</desc>
+  <defs>
+    <linearGradient id="bg" x2="1" y2="0.26">
+      <stop stop-color="#071921"/><stop offset=".62" stop-color="#133f40"/><stop offset="1" stop-color="#091721"/>
+    </linearGradient>
+    <radialGradient id="dawn" cy="1" cx=".84" r=".8">
+      <stop stop-color="#ff996b" stop-opacity=".6"/><stop offset=".31" stop-color="#58dfb1" stop-opacity=".19"/>
+      <stop offset="1" stop-color="#0b1a23" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="sun" x2="0" y2="1"><stop stop-color="#ffffc2"/><stop offset="1" stop-color="#ff8151"/></linearGradient>
+    <linearGradient id="front" x2="0" y2="1"><stop stop-color="#0a282f"/><stop offset="1" stop-color="#081820"/></linearGradient>
+    <path id="line" d="M-40 239C220 -52 341 393 809 278S1220 72 1390 75"/>
+    <path id="star" d="M0 -7Q.4 0 5 0Q0 .4 0 7Q-.4 0 -5 0Q0 -.4 0 -7Z"/>
+  </defs>
+  <rect width="1280" height="320" fill="url(#bg)"/>
+  <rect width="1280" height="320" fill="url(#dawn)"/>
+  <g stroke="#a1fad1" fill="none" stroke-width=".9" opacity=".17">
+    <use href="#line" y="0"/>
+    <use href="#line" y="10"/>
+    <use href="#line" y="20"/>
+    <use href="#line" y="30"/>
+    <use href="#line" y="40"/>
+    <use href="#line" y="50"/>
+    <use href="#line" y="60"/>
+    <use href="#line" y="70"/>
+    <use href="#line" y="80"/>
+    <use href="#line" y="90"/>
+    <use href="#line" y="100"/>
+    <use href="#line" y="110"/>
+  </g>
+  <g fill="#d6ffef">
+    <use href="#star" x="391" y="52"/><use href="#star" x="927" y="102"/><use href="#star" x="1192" y="46"/>
+    <use href="#star" x="47" y="177"/><use href="#star" x="986" y="222"/>
+    <circle cx="58" cy="63" r="1.7"/><circle cx="305" cy="70" r="1.5"/><circle cx="342" cy="201" r="1.6"/>
+    <circle cx="867" cy="52" r="2"/><circle cx="903" cy="165" r="1.6"/><circle cx="1065" cy="76" r="1.8"/>
+    <circle cx="1153" cy="129" r="1.3"/><circle cx="1220" cy="163" r="2"/><circle cx="1011" cy="139" r="2"/>
+  </g>
+  <circle cx="1112" cy="231" r="59" fill="url(#sun)"/>
+  <path fill="#235454" d="M759 320L968 245L1036 255L1202 206L1280 237V320Z"/>
+  <path fill="#102f39" d="M0 209L141 247L183 241L412 320H0ZM889 320L994 272L1107 284L1250 212L1280 202V320Z"/>
+  <path fill="url(#front)" d="M0 244L111 285L204 276L439 320H0ZM743 320L1012 295L1105 310L1217 268L1280 257V320Z"/>
+  <g transform="translate(122 70) scale(2.75)" stroke-linecap="round" fill="none">
+    <rect width="64" height="64" rx="16" fill="#071c1d" stroke="#84efb2" stroke-opacity=".14"/>
+    <path d="M49 19a21 21 0 1 0 0 26" stroke="#c8ff9c" stroke-width="6.5"/>
+    <path d="M41 25a11 11 0 1 0 0 14" stroke="#74f2cb" stroke-width="5.8"/>
+    <circle cx="49" cy="32" r="5.5" fill="#ff8655"/>
+  </g>
+  <g text-anchor="middle" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif">
+    <text x="641" y="132" font-size="86" font-weight="800" letter-spacing="-4.5" fill="#fffdf4">ClawLens</text>
+    <text x="640" y="183" font-size="30" font-weight="500" fill="#cbffac">OpenClaw on your G2.</text>
+  </g>
+  <g text-anchor="middle" font-family="'SF Mono','Fira Code',monospace" font-size="14" font-weight="600" fill="#b6ffdc">
+    <g transform="translate(475 230)"><rect x="-53" y="-18" width="106" height="34" rx="17" fill="#80edc5" fill-opacity=".12" stroke="#80edc5" stroke-opacity=".32"/><text y="4">SwiftUI</text></g>
+    <g transform="translate(590 230)"><rect x="-50" y="-18" width="100" height="34" rx="17" fill="#80edc5" fill-opacity=".12" stroke="#80edc5" stroke-opacity=".32"/><text y="4">iOS 17+</text></g>
+    <g transform="translate(686 230)"><rect x="-34" y="-18" width="68" height="34" rx="17" fill="#80edc5" fill-opacity=".12" stroke="#80edc5" stroke-opacity=".32"/><text y="4">Go</text></g>
+    <g transform="translate(788 230)"><rect x="-56" y="-18" width="112" height="34" rx="17" fill="#80edc5" fill-opacity=".12" stroke="#80edc5" stroke-opacity=".32"/><text y="4">Even Hub</text></g>
+  </g>
+</svg>
