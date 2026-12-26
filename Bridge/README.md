@@ -99,7 +99,7 @@ A named adapter is an alternative to `Agent`. Use only if you already have an au
 }
 ```
 
-The bridge opens a local connection for one request, writes a single line of JSON and reads one JSON response until the adapter closes the connection. The examples below use illustrative thread IDs.
+The bridge opens a local connection for one request, writes a single line of JSON and reads one JSON response until the adapter closes the connection. Read the entire request through the newline before replying. Closing a socket with unread bytes can reset the connection on Linux. The examples below use illustrative thread IDs.
 
 | Step | Request | Response |
 | --- | --- | --- |

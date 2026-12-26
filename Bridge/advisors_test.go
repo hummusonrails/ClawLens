@@ -1,6 +1,7 @@
 package bridge
 
 import (
+	"bufio"
 	"encoding/json"
 	"fmt"
 	"net"
@@ -127,7 +128,10 @@ func TestLocalAdapterFollowsOnlyReviewedTurn(t *testing.T) {
 				Tool string
 				Args map[string]string
 			}
-			if json.NewDecoder(conn).Decode(&input) != nil {
+			// A JSON decoder can stop just before the newline. Closing with
+			// unread data resets the peer on Linux, even after a valid reply.
+			line, err := bufio.NewReader(conn).ReadBytes('\n')
+			if err != nil || json.Unmarshal(line, &input) != nil {
 				t.Error("bad adapter request")
 				conn.Close()
 				return
