@@ -5,7 +5,7 @@ from urllib.parse import unquote, urlsplit
 
 
 root = Path(__file__).resolve().parents[1]
-guides = sorted(root.glob("*.md")) + sorted((root / "Docs").rglob("*.md")) + [root / "Bridge/README.md"]
+guides = sorted(root.glob("*.md")) + sorted((root / "Docs").rglob("*.md")) + [root / "Bridge/README.md", root / "Glasses/README.md"]
 errors = []
 checked = 0
 

@@ -18,29 +18,25 @@ struct FindPlace: View {
     }
 
     private var phrase: String { query.trimmingCharacters(in: .whitespacesAndNewlines) }
+    private var hasChapters: Bool { reading.chapters?.isEmpty == false }
+    private var chapters: [Reading.Chapter] {
+        guard let sections = reading.chapters, query.utf8.count <= 1024 else { return [] }
+        return phrase.isEmpty ? sections : sections.filter { $0.title.localizedStandardContains(phrase) }
+    }
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
-                    VStack(alignment: .leading, spacing: 12) {
-                        Kicker("Go to card")
-                        HStack(spacing: 12) {
-                            TextField("1 – \(cards.count)", text: $card)
-                                .font(.title2.monospacedDigit()).keyboardType(.numberPad)
-                                .accessibilityLabel("Card number")
-                                .onSubmit { if let target { go(target) } }
-                            Button("Jump") { if let target { go(target) } }
-                                .font(.headline).frame(minWidth: 60, minHeight: 44)
-                                .disabled(target == nil)
-                        }
-                        if !card.isEmpty && target == nil {
-                            Text("Choose a number from 1 to \(cards.count).").font(.footnote)
-                        }
-                    }.roundCard()
+                    if hasChapters {
+                        DisclosureGroup("Card \(reading.position + 1) of \(cards.count) · Jump") { jump }
+                            .font(.subheadline.bold()).tint(Color.accentInk)
+                    } else {
+                        VStack(alignment: .leading, spacing: 12) { Kicker("Go to card"); jump }.roundCard()
+                    }
                     HStack(spacing: 12) {
                         Image(systemName: "magnifyingglass").foregroundStyle(Color.quiet).accessibilityHidden(true)
-                        TextField("Search this reading", text: $query)
+                        TextField(hasChapters ? "Chapter or passage" : "Search this reading", text: $query)
                             .textInputAutocapitalization(.never).autocorrectionDisabled().submitLabel(.search)
                             .frame(minHeight: 44)
                         if !query.isEmpty {
@@ -50,14 +46,16 @@ struct FindPlace: View {
                         }
                     }.padding(.horizontal, 16).padding(.vertical, 6)
                         .background(Color.card, in: RoundedRectangle(cornerRadius: 18))
+                    let matches = chapters
+                    if !matches.isEmpty { chapterList(matches) }
                     if phrase.isEmpty {
-                        Footnote("Find a phrase or enter a card number. Search stays on this iPhone.")
+                        if !hasChapters { Footnote("Find a phrase or enter a card number. Search stays on this iPhone.") }
                     } else if query.utf8.count > 1024 {
                         Text("Try a shorter phrase.")
                     } else if busy || index == nil {
                         ProgressView("Searching").frame(maxWidth: .infinity)
                     } else if results.isEmpty {
-                        Text("No matching cards. Try another word.")
+                        if matches.isEmpty { Text("No matching cards. Try another word.") }
                     } else {
                         Text(results.count > 200 ? "First 200 cards · Try a more specific phrase to narrow the list."
                              : results.count == 1 ? "1 matching card" : "\(results.count) matching cards")
@@ -82,7 +80,7 @@ struct FindPlace: View {
                 }.padding(20)
             }.scrollDismissesKeyboard(.interactively)
                 .background(Color.canvas.ignoresSafeArea())
-                .navigationTitle("Find your place").navigationBarTitleDisplayMode(.inline)
+                .navigationTitle(hasChapters ? "Chapters" : "Find your place").navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 }
@@ -111,5 +109,40 @@ struct FindPlace: View {
             let matches = await Task.detached(priority: .userInitiated) { index.find(pattern) }.value
             if !Task.isCancelled { results = matches; busy = false }
         }
+    }
+
+    @ViewBuilder private var jump: some View {
+        HStack(spacing: 12) {
+            TextField("1 – \(cards.count)", text: $card)
+                .font(.title2.monospacedDigit()).keyboardType(.numberPad)
+                .accessibilityLabel("Card number")
+                .onSubmit { if let target { go(target) } }
+            Button("Jump") { if let target { go(target) } }
+                .font(.headline).frame(minWidth: 60, minHeight: 44)
+                .disabled(target == nil)
+        }
+        if !card.isEmpty && target == nil {
+            Text("Choose a number from 1 to \(cards.count).").font(.footnote)
+        }
+    }
+
+    private func chapterList(_ sections: [Reading.Chapter]) -> some View {
+        let current = reading.chapter?.card
+        return LazyVStack(alignment: .leading, spacing: 0) {
+            ForEach(sections) { chapter in
+                Button { go(chapter.card) } label: {
+                    HStack(spacing: 12) {
+                        Text(chapter.title).font(.body.weight(chapter.card == current ? .bold : .regular))
+                            .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                        Spacer()
+                        Image(systemName: chapter.card == current ? "bookmark.fill" : "chevron.right")
+                            .font(.footnote.bold()).foregroundStyle(Color.accentInk)
+                    }.foregroundStyle(Color.ink).padding(.vertical, 12)
+                        .frame(minHeight: 48).contentShape(Rectangle())
+                }.buttonStyle(.plain).accessibilityLabel(chapter.title)
+                    .accessibilityValue(chapter.card == current ? "Current chapter" : "Card \(chapter.card + 1)")
+                if chapter.card != sections.last?.card { Divider() }
+            }
+        }.roundCard()
     }
 }

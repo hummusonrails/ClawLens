@@ -21,6 +21,7 @@ struct Reader: View {
     private var saved: Bool { library.shelf.contains { $0.id == reading.id } }
     private var last: Bool { reading.position >= cards.count - 1 }
     private var current: String { cards.indices.contains(reading.position) ? cards[reading.position].text : "" }
+    private var hasChapters: Bool { reading.chapters?.isEmpty == false }
 
     var body: some View {
         VStack(spacing: 12) {
@@ -72,6 +73,7 @@ struct Reader: View {
                 guard cards.indices.contains(position) else { return }
                 reading.position = position
                 send = false
+                rememberPosition()
             }
         }
         .sheet(isPresented: $jump) {
@@ -79,6 +81,7 @@ struct Reader: View {
                 guard cards.indices.contains(target) else { return }
                 reading.position = target
                 jump = false
+                rememberPosition()
             }
         }
         .confirmationDialog("Remove this saved reading?", isPresented: $confirmRemove, titleVisibility: .visible) {
@@ -103,7 +106,7 @@ struct Reader: View {
             }
             Spacer()
             if size.isAccessibilitySize {
-                roundButton("magnifyingglass", "Find your place") {
+                roundButton(hasChapters ? "list.bullet" : "magnifyingglass", hasChapters ? "Chapters and search" : "Find your place") {
                     playing = false; jump = true
                 }.accessibilityIdentifier("find-place").disabled(cards.isEmpty)
                     .accessibilityValue("Card \(reading.position+1) of \(cards.count)")
@@ -131,11 +134,20 @@ struct Reader: View {
             HStack {
                 Button { playing = false; jump = true } label: {
                     HStack(spacing: 6) {
-                        Circle().fill(Color.apricot).frame(width: 7, height: 7)
-                        Kicker("Card \(reading.position + 1) of \(cards.count)")
+                        if hasChapters {
+                            Image(systemName: "list.bullet")
+                            VStack(alignment: .leading, spacing: 3) {
+                                Text("Chapters").font(.headline)
+                                Text(reading.chapter?.title ?? "Beginning").font(.subheadline).lineLimit(1)
+                            }
+                        } else {
+                            Circle().fill(Color.apricot).frame(width: 7, height: 7)
+                            Kicker("Card \(reading.position + 1) of \(cards.count)")
+                        }
                         Image(systemName: "chevron.down").font(.caption2.weight(.bold))
                     }.foregroundStyle(Color.dew).frame(minHeight: 44)
-                }.accessibilityLabel("Card \(reading.position + 1) of \(cards.count)")
+                }.accessibilityLabel(hasChapters ? "Chapters" : "Card \(reading.position + 1) of \(cards.count)")
+                    .accessibilityValue(hasChapters ? "\(reading.chapter?.title ?? "Beginning"), card \(reading.position + 1) of \(cards.count)" : "")
                     .accessibilityHint("Search this reading or go to a card")
                     .accessibilityIdentifier("find-place")
                 Spacer()

@@ -16,13 +16,19 @@ The app and the bridge can be built independently. The iPhone app has no embedde
 
 The [display routes](../Bridge/displays.go) distinguish a private remote from the title-only audience view. The server filters the response before it reaches the audience. [Device controls](../Bridge/web/device.js) use the optional local SDK. The browser works without the SDK.
 
+## ClawLens in the G2 menu
+
+The [glasses app](../Glasses/README.md) is separate from the iPhone app and the bridge. Its [web files](../Glasses/web/app.js) run inside Even. [hub.js](../Glasses/web/hub.js) is the only module that calls Even, and [stage.js](../Glasses/web/stage.js) keeps a stack of screens. Books are laid out on the phone and stay there.
+
+The [plugin](../Glasses/plugin/index.js) adds one path to the OpenClaw gateway and accepts one [linked pair of glasses](../Glasses/plugin/link.js). An answer waits on the computer, so a locked phone can return for it. [setup.mjs](../Glasses/setup.mjs) installs the plugin, builds the app with one allowed address and adds it to the owner's Even account.
+
 ## The path from a page to a card
 
 1. [Bookshelf](../ClawLens/Bookshelf.swift) takes input from the system pickers or editor. [PageShortcut](../ClawLens/PageShortcut.swift) accepts one image from Shortcuts. An incoming page waits for review if another reading is open.
-2. [Importing](../ClawLens/Importing.swift) converts the selection locally. Vision processes photos in selection order. [DraftEditor](../ClawLens/DraftEditor.swift) keeps each image’s text editable and asks before dropping any blank pages. PDFKit extracts selectable text. [EPUB](../ClawLens/EPUB.swift) reads bounded archive entries in memory, checks their integrity and follows the package spine without executing content.
+2. [Importing](../ClawLens/Importing.swift) converts the selection locally. Vision processes photos in selection order. [DraftEditor](../ClawLens/DraftEditor.swift) keeps each image’s text editable and asks before dropping any blank pages. PDFKit extracts selectable text. [EPUB](../ClawLens/EPUB.swift) reads bounded archive entries in memory, checks their integrity and follows the package spine without executing content. It skips protected font resources and refuses protected text. Metadata, headings and section starts are mapped to cards using UTF-8 offsets.
 3. [Reading](../ClawLens/Reading.swift) keeps the full text separate from the short cards. Glances favor word boundaries, preserve grapheme clusters and cap bytes as well as character counts. Teleprompt scripts preserve the text and split at UTF-8 boundaries below Even's file size limit.
-4. [Reader](../ClawLens/Reader.swift) controls pace and navigation. [FindPlace](../ClawLens/FindPlace.swift) creates an in-memory search index that distinguishes lines broken within a word from actual spaces. [LibraryStore](../ClawLens/LibraryStore.swift) writes only bookmarked readings. [PrivacyCurtain](../ClawLens/PrivacyCurtain.swift) covers the window, including sheets, when inactive.
-5. [HandOff](../ClawLens/HandOff.swift) handles the three explicit actions for glasses. The exported text file, the notification and the voice selection are separate actions. Reading locally never starts a network request.
+4. [Reader](../ClawLens/Reader.swift) controls pace and navigation. [FindPlace](../ClawLens/FindPlace.swift) creates an in-memory search index that distinguishes lines broken within a word from actual spaces. [LibraryStore](../ClawLens/LibraryStore.swift) bookmarks added EPUBs and saves other readings only when requested. Reimporting identical book text keeps the existing bookmark. [PrivacyCurtain](../ClawLens/PrivacyCurtain.swift) covers the window, including sheets, when inactive.
+5. [HandOff](../ClawLens/HandOff.swift) offers separate actions for Teleprompt files, a notification, voice reading and an interactive board. A book can export all numbered files in one operation. A board selection is linked in memory to the book ID and first card. Only the matching live selection can return a position. Reading locally never starts a network request.
 
 ## Questions and voice commands
 

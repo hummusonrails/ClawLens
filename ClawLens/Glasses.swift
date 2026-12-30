@@ -22,6 +22,9 @@ struct Glasses: View {
                                                startPoint: .topLeading, endPoint: .bottomTrailing),
                                 in: RoundedRectangle(cornerRadius: 30))
                 VStack(spacing: 12) {
+                    NavigationLink { MenuGuide() } label: {
+                        RowLink(title: "ClawLens in the G2 menu", detail: "Ask, mail, news and books", symbol: "eyeglasses", tone: .dew)
+                    }
                     Button { board = true } label: {
                         RowLink(title: library.display.view == nil ? "Interactive board" : "Live board remote",
                                 detail: "Tools, cues and timers on G2", symbol: "square.grid.2x2", tone: Shade.lilac.color)
@@ -30,7 +33,7 @@ struct Glasses: View {
                         RowLink(title: "Voice control", detail: "Ask OpenClaw through Even AI", symbol: "waveform", tone: Color(hex: 0xc3dbff))
                     }
                     NavigationLink { PromptGuide() } label: {
-                        RowLink(title: "Long reads", detail: "Import a script in Teleprompt", symbol: "text.alignleft", tone: .dew)
+                        RowLink(title: "Long reads", detail: "Import a script in Teleprompt", symbol: "text.alignleft", tone: Color(hex: 0xf3e6a8))
                     }
                     NavigationLink { NotificationGuide() } label: {
                         RowLink(title: "Quick glances", detail: "Mirror one card as an alert", symbol: "bell", tone: Color(hex: 0xffcfac))
@@ -40,6 +43,24 @@ struct Glasses: View {
             }.toolbar(.hidden, for: .navigationBar)
                 .sheet(isPresented: $board) { ShareBoard() }
         }
+    }
+}
+
+struct MenuGuide: View {
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
+                Text("ClawLens in the G2 menu").font(.system(.title, design: .rounded, weight: .bold))
+                Text("Open ClawLens on your glasses to speak to OpenClaw, see your day, mail and news, and read books. It connects straight to your own computer.")
+                Steps(items: [
+                    "On the computer that runs OpenClaw, get the ClawLens source and run its setup command. You need Tailscale there and on this iPhone.",
+                    "Accept the invitation Even emails you. In the Even app, open Me → Beta tester and install ClawLens.",
+                    "Open ClawLens from the menu on G2. Check that its six characters match your computer, then press Enter there."
+                ]).roundCard()
+                Footnote("The glasses app keeps its own books and lists. Add them in ClawLens inside the Even app.", symbol: "info.circle")
+                Link("Setup command and guide ↗", destination: Links.menu)
+            }.padding(20)
+        }.background(Color.canvas.ignoresSafeArea()).navigationTitle("G2 menu").navigationBarTitleDisplayMode(.inline)
     }
 }
 
@@ -116,5 +137,6 @@ struct AgentGuide: View {
 enum Links {
     static let help = URL(string: "https://yalladevrel.com/clawlens.html")!
     static let privacy = URL(string: "https://yalladevrel.com/clawlens-privacy.html")!
+    static let menu = URL(string: "https://yalladevrel.com/clawlens.html#g2-menu")!
     static let bridge = URL(string: "https://yalladevrel.com/clawlens.html#bridge")!
 }

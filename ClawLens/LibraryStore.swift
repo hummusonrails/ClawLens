@@ -3,7 +3,7 @@ import Observation
 import UserNotifications
 import UIKit
 
-/// The shelf is opt-in. Never add imported text or replies to persistent storage on open.
+/// Only Add EPUB and the reader's bookmark opt in to persistence.
 enum Shelf {
     static let writeOptions: Data.WritingOptions = [.atomic, .completeFileProtection]
     static func location() throws -> URL {
@@ -217,6 +217,14 @@ final class LibraryStore {
         let current = [reading] + shelf.filter { $0.id != reading.id }
         try Shelf.store(current)
         shelf = current
+    }
+    func addBook(_ reading: Reading) throws -> Reading {
+        guard reading.source == .book else { throw ReadingError.unsupported }
+        // Downloads are often renamed. Never match by file name, title or author
+        // alone, or overwrite the position of a different edition.
+        let book = reading.matchingBook(in: shelf)
+        try save(book)
+        return book
     }
     func forget(_ id: UUID) throws {
         guard !unavailable else { throw ReadingError.saveFailed }

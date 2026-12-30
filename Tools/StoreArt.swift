@@ -302,7 +302,7 @@ struct Story {
 let series = [
     Story("home", "OpenClaw on", "your G2.", "Build a dashboard for your day.", paper, dew),
     Story("studio", "Make it", "yours.", "Customize 36 tools and create your own.", pine, 0x0b584b, -2),
-    Story("glasses", "Look up.", "Stay in touch.", "Use boards, Even AI or Teleprompt.", paper, dew),
+    Story("glasses", "Look up.", "Stay in touch.", "Open ClawLens from the G2 menu.", paper, dew),
     Story("ask", "Get a second", "opinion.", "Ask OpenClaw or a second assistant.", paper, 0xffcfac),
     Story("mail", "Catch up", "in a glance.", "Browse mail and news from your sources.", pine, 0x934324, 2),
     Story("meeting", "Walk in", "ready.", "Get a brief and capture decisions.", paper, 0xb3e9ff),

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <title>ClawLens</title>
+  <link rel="stylesheet" href="./app.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <main>
+    <h1>ClawLens</h1>
+    <p id="status" role="status"></p>
+
+    <section id="glasses" aria-label="On G2">
+      <div id="screen">
+        <div class="bar"><strong id="title"></strong><span id="meta"></span></div>
+        <div id="page"><ul id="rows" hidden></ul><p id="body"></p><canvas id="paper" width="576" height="216" hidden></canvas></div>
+        <p id="footer"></p>
+      </div>
+      <div class="controls">
+        <button id="back" type="button">Back</button>
+        <button id="up" type="button" aria-label="Up">↑</button>
+        <button id="down" type="button" aria-label="Down">↓</button>
+        <button id="tap" type="button">Tap</button>
+      </div>
+      <button id="show" type="button" hidden>Show on G2</button>
+    </section>
+
+    <section>
+      <h2>Books</h2>
+      <ul id="books" class="rows"></ul>
+      <p id="adding" role="status"></p>
+      <label class="button" id="add">Add a book<input id="file" type="file" accept=".epub,.txt,application/epub+zip,text/plain"></label>
+      <p class="fine">EPUB files without copy protection, or plain text. Books stay on this phone.</p>
+    </section>
+
+    <section>
+      <h2>Lists</h2>
+      <div id="lists"></div>
+      <div class="pair">
+        <button id="newChecklist" type="button">New checklist</button>
+        <button id="newCues" type="button">New cue cards</button>
+      </div>
+    </section>
+
+    <section>
+      <h2><label for="questions">Saved questions</label></h2>
+      <textarea id="questions" rows="4" spellcheck="true"></textarea>
+      <p class="fine">One on each line. They appear under Ask.</p>
+    </section>
+
+    <section>
+      <h2>OpenClaw</h2>
+      <p id="server"></p>
+      <button id="unlink" type="button" hidden>Unlink these glasses</button>
+    </section>
+  </main>
+</body>
+</html>

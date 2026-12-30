@@ -1,0 +1,9 @@
+{
+  "name": "clawlens-openclaw",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Connects ClawLens on Even G2 to your own OpenClaw",
+  "license": "SEE LICENSE IN LICENSE",
+  "type": "module",
+  "openclaw": { "extensions": ["./index.js"] }
+}

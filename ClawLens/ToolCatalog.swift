@@ -143,7 +143,7 @@ enum ToolKind: String, CaseIterable, Codable, Identifiable {
             return .init(.field, .feed, "Wearable log", "circle.circle", "Recall your saved observations",
                          request: "Find the latest entries I saved from my glasses or ring to my own archive. Include dates and sources. Say if there is no connected archive.")
         case .books:
-            return .init(.learn, .books, "Books", "books.vertical", "Read, scan and save your place")
+            return .init(.learn, .books, "Books", "books.vertical", "Add a DRM-free EPUB, scan or write")
         case .language:
             return .init(.learn, .practice, "Language", "character.bubble", "Turn over a phrase to practice",
                          request: "Make six useful phrases for my next trip. Use my target language and include a translation for each. Return one pair per line separated by |.",

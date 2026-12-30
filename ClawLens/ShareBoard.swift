@@ -14,11 +14,10 @@ struct ShareBoard: View {
     @State private var selected = Set<UUID>()
     @State private var notes = [UUID: UUID]()
     @State private var chosen: UUID?
-    @State private var pageLimit = 20
+    @State private var pageLimit: Int?
     @State private var reviewed: BoardPayload?
     @State private var voice = false
     @State private var audience = false
-    @State private var readingSelection: String?
     @State private var message: String?
     @State private var connecting = false
     @State private var checked = false
@@ -66,7 +65,6 @@ struct ShareBoard: View {
                 .interactiveDismissDisabled(busy)
                 .onChange(of: library.resetID) { _, _ in
                     checked = false
-                    readingSelection = nil
                     voice = false
                     audience = false
                     reviewed = nil
@@ -74,7 +72,7 @@ struct ShareBoard: View {
                 .onChange(of: live) { _, running in
                     reviewed = nil
                     checked = false
-                    if !running { voice = false; audience = false; readingSelection = nil }
+                    if !running { voice = false; audience = false }
                 }
                 .onChange(of: chosen) { _, _ in selected = []; notes = [:] }
                 .problem($message)
@@ -82,15 +80,21 @@ struct ShareBoard: View {
     }
 
     private var resume: ((Int) -> Void)? {
-        guard let excerpt, let readingSelection, let current = library.display.view,
-              current.selection == readingSelection, current.kind == "text" else { return nil }
+        guard let excerpt, let current = library.display.view,
+              library.display.readingPosition(for: excerpt.reading.id) != nil else { return nil }
         return { offset in
-            guard self.library.display.view?.selection == readingSelection else { return }
-            let destination = excerpt.reading.position + offset
-            guard excerpt.cards.indices.contains(destination) else { return }
+            guard self.library.display.view?.selection == current.selection,
+                  self.library.display.view?.at == offset,
+                  let destination = self.library.display.readingPosition(for: excerpt.reading.id),
+                  excerpt.cards.indices.contains(destination) else { return }
             dismiss()
             excerpt.resume(destination)
         }
+    }
+
+    private func count(_ excerpt: Excerpt) -> Int {
+        let limit = pageLimit ?? (excerpt.reading.source == .book ? 500 : 20)
+        return min(limit, excerpt.cards.count - excerpt.reading.position)
     }
 
     private var selection: some View {
@@ -105,14 +109,24 @@ struct ShareBoard: View {
             if let excerpt {
                 let start = excerpt.reading.position
                 let maximum = max(1, min(excerpt.cards.count - start, 500))
-                let requested = min(pageLimit, maximum)
+                let requested = count(excerpt)
                 VStack(alignment: .leading, spacing: 12) {
                     Kicker("From this card").foregroundStyle(Color.accentInk)
                     Text(excerpt.reading.title).font(.title3.bold())
+                    if let chapter = excerpt.reading.chapter { Text(chapter.title).foregroundStyle(Color.accentInk) }
                     Text("Cards \(start + 1)–\(start + requested)").font(.headline)
                     Stepper("Send \(requested) cards", value: Binding(get: { requested }, set: { pageLimit = $0 }),
                             in: 1...maximum)
-                    Button("Select up to 500 cards") { pageLimit = maximum }.frame(minHeight: 44)
+                    if excerpt.reading.source == .book {
+                        if let end = excerpt.reading.chapterEnd, end - start < maximum {
+                            Button("Just the rest of this chapter") { pageLimit = end - start }.frame(minHeight: 44)
+                        }
+                        Text("Swipe to turn cards. Tap to start or pause automatic reading at \(library.books.readingSeconds) seconds per card. Before ending the board, return here and choose Resume at this card on iPhone.")
+                            .font(.subheadline).foregroundStyle(Color.quiet)
+                    }
+                    if requested < maximum {
+                        Button("Select all \(maximum) cards") { pageLimit = maximum }.frame(minHeight: 44)
+                    }
                 }.roundCard()
             } else {
                 if only == nil {
@@ -192,7 +206,7 @@ struct ShareBoard: View {
             if let excerpt {
                 let start = excerpt.reading.position
                 payload = try .reading(title: excerpt.reading.title, pages: excerpt.cards, start: start,
-                                       count: min(excerpt.cards.count - start, pageLimit))
+                                       count: count(excerpt), seconds: excerpt.reading.source == .book ? library.books.readingSeconds : nil)
             } else if let only {
                 let item = try BoardPayload.item(only, reply: library.replies[only.id], note: notes[only.id], now: Date())
                 payload = BoardPayload(title: only.title, items: [item])
@@ -266,8 +280,7 @@ struct ShareBoard: View {
         let session = library.display
         Task {
             do {
-                try await session.start(chosen, server: server)
-                if excerpt != nil { readingSelection = session.view?.selection }
+                try await session.start(chosen, server: server, reading: excerpt?.reading)
             } catch {
                 if session === library.display { message = error.localizedDescription }
             }

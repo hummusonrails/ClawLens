@@ -1,13 +1,14 @@
 import Foundation
 
 enum ReadingError: LocalizedError {
-    case empty, tooLarge, unsupported, protectedFile, unreadable, saveFailed, full, corrupt
+    case empty, tooLarge, unsupported, protectedFile, lockedBook, unreadable, saveFailed, full, corrupt
     var errorDescription: String? {
         switch self {
         case .empty: return "No readable text found. Try a clearer page or paste text."
         case .tooLarge: return "Choose a shorter section. A reading can hold up to 3 MB of text."
         case .unsupported: return "Choose a UTF-8 text file, a text PDF or an unprotected EPUB."
         case .protectedFile: return "This file is locked or protected. Choose an unprotected copy you are allowed to use."
+        case .lockedBook: return "This book is protected. Check your library for a DRM-free EPUB download. An .acsm file is an Adobe license."
         case .unreadable: return "This page couldn’t be read. Try a clear, straight photo with larger type."
         case .saveFailed: return "Couldn’t save on this iPhone. Check your available storage and try again."
         case .full: return "Your shelf is full. Remove a saved reading or save a shorter section."
@@ -60,6 +61,12 @@ enum Source: String, Codable, Sendable {
 }
 
 struct Reading: Codable, Identifiable, Sendable {
+    struct Chapter: Codable, Identifiable, Sendable {
+        let title: String
+        let card: Int
+        var id: Int { card }
+    }
+
     static let byteLimit = 3_000_000
     static let partLimit = 240_000
     let id: UUID
@@ -68,8 +75,38 @@ struct Reading: Codable, Identifiable, Sendable {
     let text: String
     let minutes: Int
     var position: Int
+    // Optional so shelves saved before chapter navigation still decode.
+    private(set) var author: String?
+    private(set) var chapters: [Chapter]?
+    // Books with too many short lines are reflowed. Preserve just their
+    // heading boundaries so a chapter never starts with the previous ending.
+    private var chapterBreaks: [Int]?
+    private var reflowLines: Bool { text.utf8.lazy.filter { $0 == 10 }.prefix(32_001).count > 32_000 }
+    var chapter: Chapter? { chapters?.last { $0.card <= position } }
+    var chapterEnd: Int? { chapters?.first { $0.card > position }?.card }
 
-    init(title: String, text: String, source: Source, id: UUID = UUID()) throws {
+    /// A bookmark made before chapter navigation has only the text and its place.
+    /// Keep its ID, custom title and position when filling in missing metadata.
+    func matchingBook(in shelf: [Reading]) -> Reading {
+        guard var saved = shelf.first(where: {
+            $0.source == .book && $0.text.utf8.elementsEqual(text.utf8)
+        }) else { return self }
+        saved.author = saved.author ?? author
+        if saved.chapters == nil {
+            if let chapterBreaks {
+                let old = saved.cards()
+                if old.indices.contains(saved.position) {
+                    let offset = saved.text.utf8.distance(from: saved.text.startIndex, to: old[saved.position].start)
+                    saved.position = cards().lastIndex { text.utf8.distance(from: text.startIndex, to: $0.start) <= offset } ?? 0
+                }
+                saved.chapterBreaks = chapterBreaks
+            }
+            saved.chapters = chapters
+        }
+        return saved
+    }
+
+    init(title: String, text: String, source: Source, id: UUID = UUID(), author: String? = nil) throws {
         guard text.utf8.count <= Self.byteLimit, title.utf8.count <= 1024 else { throw ReadingError.tooLarge }
         let body = text.replacingOccurrences(of: "\r\n", with: "\n")
             .replacingOccurrences(of: "\r", with: "\n")
@@ -88,6 +125,7 @@ struct Reading: Codable, Identifiable, Sendable {
         }
         let clean = String(title.split(whereSeparator: \.isWhitespace).joined(separator: " ").prefix(88))
         self.title = clean.isEmpty ? "Untitled reading" : clean
+        self.author = author
         self.text = body
         self.source = source
         self.id = id
@@ -128,6 +166,26 @@ struct Reading: Codable, Identifiable, Sendable {
     struct Card: Sendable {
         let text: String
         fileprivate let start: String.Index
+    }
+
+    /// Map ordered headings once, while importing. Matching the text would send a
+    /// repeated chapter name to its first mention (often the table of contents).
+    mutating func indexChapters(_ marks: [(offset: Int, title: String)]) {
+        guard !marks.isEmpty else { return }
+        chapterBreaks = reflowLines ? marks.map(\.offset) : nil
+        let pages = cards()
+        var index = 0
+        var entries: [Chapter] = []
+        for mark in marks {
+            while index + 1 < pages.count,
+                  text.utf8.distance(from: text.startIndex, to: pages[index + 1].start) <= mark.offset {
+                index += 1
+            }
+            if entries.last?.card != index {
+                entries.append(Chapter(title: mark.title, card: index))
+            }
+        }
+        chapters = entries
     }
 
     /// The index lives only in the navigation sheet. Recover spaces from the source:
@@ -190,7 +248,8 @@ struct Reading: Codable, Identifiable, Sendable {
         var count = 0
         var lineStart = text.startIndex
         // Bound tiny cards from files with millions of line breaks, without dropping words.
-        let honorBreaks = text.utf8.lazy.filter { $0 == 10 }.prefix(32_001).count <= 32_000
+        let honorBreaks = !reflowLines
+        let headings = Set(chapterBreaks ?? [])
         var word = ""
         var wordLength = 0
         var wordStart = text.startIndex
@@ -223,7 +282,12 @@ struct Reading: Codable, Identifiable, Sendable {
                 flushWord()
                 flushLine()
             }
-            if wordLength == 0 { wordStart = index }
+            if wordLength == 0 {
+                if !headings.isEmpty, headings.contains(text.utf8.distance(from: text.startIndex, to: index)) {
+                    flushLine()
+                }
+                wordStart = index
+            }
             word.append(character)
             wordLength += 1
         }

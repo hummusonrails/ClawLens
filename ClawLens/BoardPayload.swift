@@ -122,11 +122,12 @@ struct BoardPayload: Encodable, Equatable, Sendable {
         }
     }
 
-    static func reading(title: String, pages: [Reading.Card], start: Int, count: Int) throws -> BoardPayload {
+    static func reading(title: String, pages: [Reading.Card], start: Int, count: Int, seconds: Int? = nil) throws -> BoardPayload {
         guard pages.indices.contains(start), (1...500).contains(count), count <= pages.count - start
         else { throw BoardError.noCards }
-        let cards = pages[start..<(start + count)].map { Card(text: $0.text) }
-        return BoardPayload(title: title, items: [Item(kind: .text, title: title, cards: cards)])
+        if let seconds, !(4...60).contains(seconds) { throw BoardError.fields(title) }
+        let cards = pages[start..<(start + count)].map { Card(text: $0.text, seconds: seconds.map { Double($0) }) }
+        return BoardPayload(title: title, items: [Item(kind: seconds == nil ? .text : .cues, title: title, cards: cards)])
     }
 }
 

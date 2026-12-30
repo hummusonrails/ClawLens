@@ -48,34 +48,52 @@ The [bridge guide](../Bridge/README.md#interactive-board) covers the browser, op
 
 In **Tools → Books**, open **The blue hour** or **How to find north** to try the controls. Both are original samples.
 
+### Add an ebook
+
+Look for a **DRM-free EPUB** you have permission to copy. Check the exact edition before you buy. A title can have different download options in different stores. **Which ebooks work?** keeps these instructions in the app.
+
+| Store | What to look for | Where to get the file |
+| --- | --- | --- |
+| [Kobo](https://help.kobo.com/hc/en-us/articles/360019527954) | **Download options** lists **EPUB 2 (DRM-Free)** or **EPUB 3 (DRM-Free)**. | In your web library, choose **My Books → Actions → Download → Download file**. |
+| [eBooks.com](https://support.ebooks.com/hc/en-gb/articles/17668933230351-Buying-DRM-free-ebooks) | **About this Ebook → File formats** lists EPUB as **drm free** or **drm free, digitally watermarked**. | In **My Bookshelf**, select the title and [download the EPUB](https://support.ebooks.com/hc/en-gb/articles/17754655344527-Transferring-a-DRM-free-ebook-to-a-ReMarkable-device). |
+
+Other publishers’ DRM-free EPUBs work too. An `.acsm` file is an Adobe license. Protected books and titles available only inside another app such as Kindle won’t open here. ClawLens cannot sign in to a bookstore or unlock files.
+
+1. Save the `.epub` in Files. From a computer, put it in iCloud Drive. For a [Safari download](https://support.apple.com/en-us/102440), look in **Files → Browse → iCloud Drive → Downloads** or **On My iPhone → Downloads**.
+2. In **Tools → Books**, tap **Add EPUB from Files** and select the file. The reader opens and saves the book text on this iPhone. Keep your original file separately.
+3. Tap **Chapters**. Choose a section, type a chapter number or search for a phrase. The list depends on the book’s headings and section breaks. Card numbers are specific to ClawLens.
+4. Open the saved book to continue. Adding the same book text again keeps your position. To read on your glasses, tap **Use on G2**.
+
 ### Bring a page
 
 | Under Books | Choose | What happens |
 | --- | --- | --- |
 | **Photos** | Up to 24 clear page images in order | Apple Vision recognizes the text on iPhone. Check names, punctuation and reading order before continuing. |
-| **Files** | UTF-8 text, a text-based PDF or a DRM-free EPUB with XHTML chapters | Text is extracted locally. The reading order comes from the document. Formatting and illustrations are omitted. |
+| **PDF & text** | UTF-8 text or a text-based PDF | Text is extracted locally. Formatting and illustrations are omitted. |
 | **Write** | Your own notes or text you can reuse | Give the reading a title and type or paste the passage. |
 
 For a batch of photos, use the arrows in **Review scan** to check each page. Tap the text to correct a line, then tap **Done**. An unreadable image keeps its place as a blank page. Fill in the missing text or confirm which pages to skip when you tap **Open reader**.
 
-ClawLens works with material you can legitimately copy. An ebook purchased in another app may be available only within that app. Look for an authorized file download from the store or publisher. ClawLens cannot sign in to a bookstore, read another app's private library or unlock protected files.
-
 For one visible page, you can also make an Apple shortcut with **Take Screenshot** followed by **Scan a Page in ClawLens**. Set **Page** to the screenshot. In iPhone Settings, choose **Accessibility → Touch → Back Tap** to give the shortcut a gesture. Hide other information on screen first. Some apps restrict capture. Scan only material you have permission to use.
 
-A reading holds up to 3 MB of text. Choose a shorter section if a file is large. PDFs need a selectable text layer and copying must be allowed. For a scan, use **Photos** with a clear image of the page instead. The EPUB importer rejects encrypted archives, unsupported layouts and unusually large chapters. A book with obfuscated fonts may also declare encryption and be refused.
+A reading holds up to 3 MB of text. PDFs need a selectable text layer and copying must be allowed. For a scan, use **Photos** with a clear image of the page. EPUBs need readable XHTML chapters. ClawLens skips illustrations and embedded fonts. Encrypted text, unsupported layouts and unusually large chapters can prevent import.
 
 ### Read on iPhone
 
 - Swipe horizontally or use the previous and next buttons. Tap the card number or the magnifying glass at larger text sizes to find your place. Jump by number or type a few words from the passage. Search works offline, even when a phrase spans several cards. Choose a result to open its first card.
 - Tap the type control to change size or the delay. Play advances every 4 to 60 seconds while the app is active.
-- Use the bookmark to keep a reading. Close it to remember your place. Remove the bookmark or long-press a saved row to remove it.
+- Added EPUBs are already bookmarked. For other readings, use the bookmark to keep a copy and your place. Remove the bookmark or long-press a saved row to remove it.
 - Tap **Use on G2** for the options below. Pair the glasses in the Even app first.
 
 ## Take a card to G2
 
 ### Read a chapter
 
-Choose **Save text to Files**. If you are partway through a reading, turn on **Start at card** to leave out the earlier text. A long reading is split into numbered parts to fit Even's script limit. In **Even → Teleprompt**, add a script, import the saved text file and start in **Manual** mode. Swipe the glasses temple or your ring to move through it. For automatic scrolling use **Auto** in Even. Save and import the next part when needed.
+**Without a server**, choose **Use on G2 → Even Teleprompt**. In an EPUB, **Start at my place** is on when you’re partway through. Other readings offer **Start at card**. Save the text to Files. Long books split into numbered parts to fit Even’s script limit. Save them all at once or choose one part.
+
+In **Even → Teleprompt**, add a script, import the text file and start in **Manual** mode. Start with part 01 and import each later part when you reach it. Swipe the glasses temple or ring to read, or use **Auto** to scroll. Even keeps its own position. Back in ClawLens, use **Chapters** or a phrase to find your place.
+
+**With a paired bridge**, choose **Use on G2 → Interactive board**. Preview up to 500 cards from your place or choose just the rest of the chapter if it fits. Confirm the selection, then swipe on G2 or tap to play and pause. Before ending the board or its one-hour session expiring, return to the board remote for the same open book and choose **Resume at this card on iPhone**.
 
 [Even Teleprompt guide](https://support.evenrealities.com/hc/en-us/articles/14273863878415-Teleprompt)
 

@@ -33,7 +33,7 @@
 - **Ask OpenClaw** for a brief, a meeting recap or the latest mail from a source you connect. Review the request and destination before sending.
 - **Get a second opinion** from [Dot, Duet, Muse or your own assistant](Docs/Second-agent.md). Choose the question and any context to share.
 - **Give a talk** with timed cues in your field of view. A separate audience display shows slide titles and keeps your notes private.
-- **Focus, study or read** offline. Start a timer, flip a flashcard or pick up where you left off in a text file, page scan, text-based PDF or DRM-free EPUB.
+- **Focus, study or read** offline. Start a timer, flip a flashcard or [add a DRM-free EPUB from Files](Docs/Getting-started.md#add-an-ebook). Choose a chapter and resume where you left off. Text files, page scans and text-based PDFs work too.
 - **Make it yours** in Studio. Start with a blank board or one of eight presets. Duplicate any of the 36 tools to change its name, icon, prompt, timing or cards.
 
 <p align="center">
@@ -66,6 +66,7 @@ Pair G2 in the Even app. Each connection is optional. ClawLens uses the routes b
 
 | What you want | How to get there |
 | --- | --- |
+| ClawLens in the G2 menu, with voice, mail, news and books | [Run one setup command](Glasses/README.md) on the computer with OpenClaw |
 | A single card or a script | [Mirror a notification or import text into Even Teleprompt](Docs/Getting-started.md#take-a-card-to-g2) |
 | Live answers on iPhone | [Connect your OpenClaw gateway or private bridge](Docs/Getting-started.md#connect-an-assistant) over HTTPS |
 | Voice on G2 | [Configure an Even AI Custom agent](Bridge/README.md#3-connect-the-phone-and-glasses) |
@@ -85,6 +86,7 @@ Start with [one manual check](Docs/Testing.md) on a screen size or accessibility
 | Directory | Contents |
 | --- | --- |
 | `ClawLens/` | SwiftUI app, App Intents and local storage |
+| `Glasses/` | App for the G2 menu, its OpenClaw plugin and the setup command |
 | `Bridge/` | Go server, browser display and Even Hub integration |
 | `Docs/` | User guides, screenshots and developer notes |
 | `Tests/` | iPhone app and UI tests |

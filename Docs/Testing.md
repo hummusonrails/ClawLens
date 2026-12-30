@@ -16,6 +16,9 @@ Choose a path that matches what you have. The [build and test commands](../CONTR
 2. Tap the card number or search button. Search for **bicycle**, select the result and verify you land on card 4. Choose **Use on G2**. With **Start at card 4** enabled, the exported file should start with the current card.
 3. Save a bookmark, move to another card, close the reader and open the saved entry. Confirm it resumes at your last position. Remove this test entry with the bookmark.
 4. Try **Ask → See example answer → Open in reader** with no network connection. The example can be read and exported without configuring a server.
+5. Open **Which ebooks work? → Add EPUB from Files**. Cancel once, then choose a DRM-free EPUB with several chapters. Check the title and author, find a numbered chapter, move one card, close and relaunch. Add the same file again and verify there is one entry at your saved place. A protected book should leave the shelf unchanged.
+6. From a later chapter in a long test book, open **Use on G2**. Check **Start at my place**, save all parts to an empty folder and inspect the numbered text files. The first should start at your card. No text should be lost or repeated at the joins.
+7. On a disposable paired bridge, preview the rest of a short chapter. Swipe, play and pause on the interactive board. Resume at this card on the phone and reopen the book. Check the position, then confirm a different book or a replaced board cannot claim that position.
 
 ## Accessibility and input
 

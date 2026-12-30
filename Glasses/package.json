@@ -1,0 +1,13 @@
+{
+  "name": "clawlens-glasses",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "license": "SEE LICENSE IN ../LICENSE",
+  "engines": { "node": ">=22" },
+  "dependencies": {
+    "@evenrealities/even_hub_sdk": "0.0.16",
+    "@evenrealities/evenhub-cli": "0.3.1",
+    "@evenrealities/pretext": "0.1.4"
+  }
+}

@@ -156,6 +156,14 @@ struct Checks {
         let many = try Reading(title: "Lines", text: String(repeating: "a\n", count: 60_000), source: .text)
         let cards = many.cards().map(\.text)
         precondition(cards.count < 1000 && cards.joined().filter { $0 == "a" }.count == 60_000)
+        // Reflow must still let a reader export from the exact chapter boundary.
+        let lead = many.text + "\n"
+        var longBook = try Reading(title: "Long", text: lead + "Dawn 🌙\nLight", source: .book)
+        longBook.indexChapters([(0, "Night"), (lead.utf8.count, "Dawn")])
+        let reopened = try JSONDecoder().decode(Reading.self, from: JSONEncoder().encode(longBook))
+        let dawn = reopened.cards()[reopened.chapters!.last!.card]
+        let ending = try reopened.scripts(from: dawn)
+        precondition(ending == ["Dawn 🌙\nLight"])
         for text in [" \t\n", String(repeating: "a", count: Reading.byteLimit+1), "\0bad",
                      "a" + String(repeating: "\u{301}", count: 5000)] {
             reject { _ = try Reading(title: "x", text: text, source: .text) }
@@ -164,8 +172,14 @@ struct Checks {
         for url in try FileManager.default.contentsOfDirectory(at: root, includingPropertiesForKeys: nil) {
             let bytes = try Data(contentsOf: url)
             if url.lastPathComponent.hasPrefix("valid") {
-                let result = try EPUB.read(bytes)
-                precondition(result == "First 🌙\n\nSecond")
+                let result = try EPUB.read(bytes, fallbackTitle: "download-123")
+                precondition(result.title == "Moon & Sea" && result.author == "River Gray")
+                let pages = result.cards()
+                precondition(pages.map(\.text) == ["First 🌙", "Second 🌊", "First 🌙", "First 🌙"])
+                precondition(result.chapters?.map(\.title) == ["First 🌙", "Second 🌊", "First 🌙"])
+                precondition(result.chapters?.map(\.card) == [0, 1, 3])
+                let resume = try result.scripts(from: pages[3])
+                precondition(resume.count == 1 && resume[0].trimmingCharacters(in: .whitespaces) == "First 🌙")
             } else {
                 reject { _ = try EPUB.read(bytes) }
             }

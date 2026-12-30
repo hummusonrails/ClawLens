@@ -80,6 +80,36 @@ final class LocalDataTests: XCTestCase {
         XCTAssertFalse(FileManager.default.fileExists(atPath: url.path))
     }
 
+    func testAddingTheSameBookAfterRelaunchKeepsItsPlaceAndOtherEditions() throws {
+        let store = LibraryStore()
+        try XCTSkipIf(store.unavailable || !store.shelf.isEmpty || store.gateway != nil, "Use an empty simulator")
+        defer { try? Shelf.store([]) }
+        var original = try Reading(title: "Night", text: "Dusk 🌙\nDawn", source: .book, author: "River Gray")
+        original.indexChapters([(0, "Dusk"), ("Dusk 🌙\n".utf8.count, "Dawn")])
+        // The old shelf encoded no chapter or author keys. An upgrade must
+        // recover them without changing a saved title, identity or position.
+        var saved = try Reading(title: "My edition", text: original.text, source: .book)
+        saved.position = 1
+        try store.save(saved)
+        let updated = try LibraryStore().addBook(original)
+        XCTAssertEqual(updated.id, saved.id)
+        XCTAssertEqual(updated.title, saved.title)
+        XCTAssertEqual(updated.chapter?.title, "Dawn")
+        let other = try Reading(title: saved.title, text: "Dusk\nA new ending", source: .book)
+        _ = try LibraryStore().addBook(other)
+        let reopened = LibraryStore()
+        let renamed = try Reading(title: "download", text: original.text, source: .book)
+        let kept = try reopened.addBook(renamed)
+        XCTAssertEqual(kept.id, saved.id)
+        XCTAssertEqual(kept.author, original.author)
+        XCTAssertEqual(kept.chapter?.title, "Dawn")
+        XCTAssertEqual(kept.position, 1)
+        XCTAssertEqual(LibraryStore().shelf.map(\.id), [saved.id, other.id])
+        XCTAssertThrowsError(try reopened.addBook(.blueHour))
+        try reopened.forget(saved.id)
+        XCTAssertEqual(LibraryStore().shelf.map(\.id), [other.id])
+    }
+
     func testProtectionCoversPresentedContent() async throws {
         guard let window = UIApplication.shared.connectedScenes.compactMap({ ($0 as? UIWindowScene)?.keyWindow }).first
         else { throw XCTSkip("A visible simulator window is required") }

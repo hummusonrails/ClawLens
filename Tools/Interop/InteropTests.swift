@@ -93,6 +93,31 @@ final class InteropTests: XCTestCase {
         XCTAssertNil(session.view)
     }
 
+    func testBookResumeUsesTheOriginalRangeOnlyWhileThatBoardIsLive() async throws {
+        let phone = try Gateway(address: fixtureBase + "/v1", token: fixturePhone)
+        var book = try Reading(title: "Garden", text: "Preface\nSeeds\nLeaves\nFruits\nIndex", source: .book)
+        book.position = 2
+        let payload = try BoardPayload.reading(title: book.title, pages: book.cards(), start: book.position,
+                                              count: 2, seconds: 12)
+        let session = BoardSession()
+        try await session.start(payload, server: phone, reading: book)
+        XCTAssertEqual(session.view?.text, "Leaves")
+        XCTAssertEqual(session.view?.seconds, 12)
+        XCTAssertEqual(session.state?.voice, false)
+        XCTAssertEqual(session.state?.audience, false)
+        try await session.perform(.tap, server: phone, shown: XCTUnwrap(session.view))
+        XCTAssertEqual(session.view?.running, true)
+        try await session.perform(.tap, server: phone, shown: XCTUnwrap(session.view))
+        XCTAssertEqual(session.view?.running, false)
+        try await session.perform(.next, server: phone, shown: XCTUnwrap(session.view))
+        book.position = 0
+        XCTAssertEqual(session.view?.text, "Fruits")
+        XCTAssertEqual(session.readingPosition(for: book.id), 3)
+        XCTAssertNil(session.readingPosition(for: UUID()))
+        try await session.perform(.end, server: phone, shown: XCTUnwrap(session.view))
+        XCTAssertNil(session.readingPosition(for: book.id))
+    }
+
     func testExchangeRejectsRedirectsWrongTokenAndOversizedStreams() async throws {
         do {
             _ = try await Gateway(address: fixtureBase + "/moved", token: fixturePhone).probe()

@@ -1,0 +1,23 @@
+{
+  "id": "clawlens",
+  "name": "ClawLens",
+  "description": "Questions, news and voice for ClawLens on Even G2",
+  "version": "1.0.0",
+  "activation": { "onStartup": true },
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "agent": { "type": "string", "description": "Agent that answers. Your default agent if empty." },
+      "today": { "type": "string", "maxLength": 2000, "description": "What Today asks" },
+      "mail": { "type": "string", "maxLength": 2000, "description": "What Mail asks" },
+      "voice": { "type": "string", "description": "Speech service as provider/model, when OpenClaw's own choice doesn't work" },
+      "feeds": {
+        "type": "array",
+        "maxItems": 12,
+        "description": "RSS or Atom feeds shown in News",
+        "items": { "type": "string", "pattern": "^https://" }
+      }
+    }
+  }
+}

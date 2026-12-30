@@ -26,7 +26,7 @@ struct BoardRemote: View {
                 }.frame(minHeight: 44).disabled(session.busy)
                 if let takePlace {
                     Button("Resume at this card on iPhone", systemImage: "bookmark") { takePlace(display.at) }
-                        .disabled(display.kind != "text" || session.busy || session.warning != nil)
+                        .disabled(!["text", "cues"].contains(display.kind) || session.busy || session.warning != nil)
                 }
                 VStack(alignment: .leading, spacing: 12) {
                     Kicker("Private display").foregroundStyle(Color.accentInk)
@@ -149,6 +149,8 @@ struct BoardGuide: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 Text("Connect a display").font(.system(.largeTitle, design: .rounded, weight: .bold))
+                Text("This shows cards you share from this iPhone. To open ClawLens on G2 by itself, set it up in the G2 menu instead.")
+                NavigationLink("ClawLens in the G2 menu") { MenuGuide() }.frame(minHeight: 44)
                 Steps(items: [
                     "Pair G2 in the Even app. Set up the optional ClawLens bridge on a trusted server. Include the Even Hub SDK for temple or ring controls.",
                     "Connect ClawLens with the phone token. Choose cards, review them and start your board. Use the private display URL in your browser to test without glasses.",

@@ -1,5 +1,6 @@
 import SwiftUI
 import PhotosUI
+import UniformTypeIdentifiers
 
 struct Bookshelf: View {
     @Environment(\.shortPage) private var short
@@ -7,6 +8,9 @@ struct Bookshelf: View {
     @Environment(LibraryStore.self) private var library
     @State private var selection: [PhotosPickerItem] = []
     @State private var chooseFile = false
+    @State private var addingBook = false
+    @State private var showGuide = false
+    @State private var addAfterGuide = false
     @State private var busy = ""
     @State private var operation: Task<Void, Never>?
     @State private var message: String?
@@ -19,18 +23,20 @@ struct Bookshelf: View {
                 Button("Review incoming scan", systemImage: "text.viewfinder") { acceptPage() }
                     .buttonStyle(ActionStyle())
             }
+            if library.shelf.isEmpty { addBook }
             Button { library.read(featured) } label: { cover }.buttonStyle(.plain)
                 .accessibilityIdentifier("featured-reading")
+            if !library.shelf.isEmpty { addBook }
             VStack(alignment: .leading, spacing: 14) {
-                sectionTitle("Add a reading")
+                sectionTitle("Other ways to read")
                 let layout = size.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 10)) : AnyLayout(HStackLayout(spacing: 10))
                 layout {
                     PhotosPicker(selection: $selection, maxSelectionCount: ReadingDraft.photoLimit,
                                  selectionBehavior: .ordered, matching: .images) {
                         addTile("Photos", "text.viewfinder", .apricot)
                     }.accessibilityHint("Read text in selected page images")
-                    Button { chooseFile = true } label: { addTile("Files", "folder", .glow) }
-                        .accessibilityHint("Open an EPUB, PDF or text file")
+                    Button { pick(book: false) } label: { addTile("PDF & text", "folder", .glow) }
+                        .accessibilityHint("Open a PDF or text file")
                     Button { library.review() } label: { addTile("Write", "square.and.pencil", .dew) }
                         .accessibilityHint("Paste or type a reading")
                 }.buttonStyle(.plain)
@@ -55,9 +61,18 @@ struct Bookshelf: View {
         }
         .allowsHitTesting(busy.isEmpty).accessibilityHidden(!busy.isEmpty)
         .overlay { if !busy.isEmpty { loading } }
-        .fileImporter(isPresented: $chooseFile, allowedContentTypes: Importer.types) { result in
+        .sheet(isPresented: $showGuide, onDismiss: {
+            guard addAfterGuide else { return }
+            addAfterGuide = false
+            if library.tab == 0, library.session == nil { pick(book: true) }
+        }) {
+            EbookGuide { addAfterGuide = true; showGuide = false }
+        }
+        .fileImporter(isPresented: $chooseFile, allowedContentTypes: addingBook ? [.epub] : Importer.types) { result in
             guard case let .success(url) = result else { message = "Couldn’t open the selected file."; return }
-            importing("Opening document") { .init(reading: try await Importer.document(url)) }
+            importing(addingBook ? "Adding book" : "Opening document", saveBook: addingBook) {
+                .init(reading: try await Importer.document(url))
+            }
         }
         .onChange(of: selection) { _, photos in
             guard !photos.isEmpty else { return }
@@ -84,6 +99,9 @@ struct Bookshelf: View {
         .onChange(of: library.incoming?.id, initial: true) { _, _ in acceptPage() }
         .onChange(of: library.importID) { _, _ in
             operation?.cancel()
+            addAfterGuide = false
+            showGuide = false
+            chooseFile = false
             remove = nil
             selection = []
         }
@@ -99,11 +117,36 @@ struct Bookshelf: View {
 
     private func acceptPage() {
         guard let item = library.incoming, library.session == nil, operation == nil,
-              !chooseFile, remove == nil,
+              !chooseFile, !showGuide, remove == nil,
               UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene })
                 .allSatisfy({ $0.keyWindow?.rootViewController?.presentedViewController == nil }) else { return }
         library.review(item)
         library.incoming = nil
+    }
+
+    private func pick(book: Bool) {
+        addingBook = book
+        chooseFile = true
+    }
+
+    private var addBook: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            if library.shelf.isEmpty {
+                sectionTitle("Bring your own book")
+            }
+            Text("Choose a DRM-free .epub file. ClawLens saves the text and your place on this iPhone.")
+                .font(.subheadline).foregroundStyle(Color.quiet).fixedSize(horizontal: false, vertical: true)
+            Button("Add EPUB from Files", systemImage: "book.closed.fill") { pick(book: true) }
+                .buttonStyle(ActionStyle())
+            Button("Which ebooks work?", systemImage: "questionmark.circle") { showGuide = true }
+                .font(.subheadline.bold()).foregroundStyle(Color.accentInk)
+                .frame(maxWidth: .infinity, minHeight: 44)
+        }.roundCard()
+    }
+
+    private func detail(_ entry: Reading) -> String {
+        let info = [entry.author, entry.chapter?.title].compactMap { $0 }.joined(separator: "  ·  ")
+        return info.isEmpty ? "\(entry.minutes) min read  ·  \(entry.source.rawValue)" : info
     }
 
     private func sectionTitle(_ name: String) -> some View {
@@ -137,8 +180,9 @@ struct Bookshelf: View {
                 VStack(alignment: .leading, spacing: 6) {
                     Text(featured.title).font(.system(.largeTitle, design: .serif, weight: .medium))
                         .tracking(-1.1).lineLimit(2).minimumScaleFactor(0.8)
-                    Text("\(featured.minutes) min read  ·  \(featured.source.rawValue)")
+                    Text(detail(featured))
                         .font(.subheadline.weight(.medium)).foregroundStyle(.white.opacity(0.8))
+                        .lineLimit(size.isAccessibilitySize ? nil : 3)
                 }
                 if !size.isAccessibilitySize {
                     Spacer(minLength: 0)
@@ -161,7 +205,7 @@ struct Bookshelf: View {
     }
     private func bookRow(_ entry: Reading) -> some View {
         Button { library.read(entry) } label: {
-            RowLink(title: entry.title, detail: "\(entry.minutes) min read  ·  \(entry.source.rawValue)",
+            RowLink(title: entry.title, detail: detail(entry),
                     symbol: entry.source == .sample ? "location.north.line" : "bookmark",
                     tone: entry.source == .sample ? Color(hex: 0xffd7b0) : .dew)
         }.buttonStyle(.plain)
@@ -175,19 +219,59 @@ struct Bookshelf: View {
             }
         }.frame(maxWidth: .infinity, maxHeight: .infinity).background(.regularMaterial)
     }
-    private func importing(_ status: String, operation work: @escaping @MainActor () async throws -> LibraryStore.Session) {
+    private func importing(_ status: String, saveBook: Bool = false,
+                           operation work: @escaping @MainActor () async throws -> LibraryStore.Session) {
         guard operation == nil else { return }
         busy = status
         let generation = library.importID
         operation = Task { @MainActor in
             defer { busy = ""; operation = nil }
             do {
-                let result = try await work()
+                var result = try await work()
                 try Task.checkCancellation()
                 guard library.importID == generation, library.session == nil, library.tab == 0 else { return }
+                if saveBook, let reading = result.reading { result.reading = try library.addBook(reading) }
                 library.session = result
             } catch is CancellationError {} catch let problem as ReadingError { message = problem.localizedDescription }
             catch { message = "Couldn’t read this item. Make sure it’s downloaded and accessible." }
+        }
+    }
+}
+
+private struct EbookGuide: View {
+    @Environment(\.dismiss) private var dismiss
+    let add: () -> Void
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 18) {
+                    Text("Look for a DRM-free EPUB").font(.system(.title, design: .rounded, weight: .bold))
+                        .accessibilityAddTraits(.isHeader)
+                    Text("Check the exact edition. You need a book you can download as an .epub file and open in other readers.")
+                    VStack(alignment: .leading, spacing: 12) {
+                        Label("Kobo", systemImage: "book.closed").font(.headline).accessibilityAddTraits(.isHeader)
+                        Text("Under Download options, look for **EPUB 2 (DRM-Free)** or **EPUB 3 (DRM-Free)**.")
+                        Text("In your web library, open **My Books → Actions → Download**, then choose **Download file**.")
+                    }.roundCard()
+                    VStack(alignment: .leading, spacing: 12) {
+                        Label("eBooks.com", systemImage: "books.vertical").font(.headline).accessibilityAddTraits(.isHeader)
+                        Text("Check **About this Ebook → File formats**. EPUB should say **drm free** or **drm free, digitally watermarked**.")
+                        Text("In **My Bookshelf**, select the title and download the EPUB.")
+                    }.roundCard()
+                    Footnote("An .acsm file is a license. Adobe DRM, protected EPUBs and books that stay inside an app like Kindle won’t open here. Other publishers’ DRM-free EPUBs work too.")
+                    Text("From Downloads to your shelf").font(.title3.bold()).accessibilityAddTraits(.isHeader)
+                    Steps(items: [
+                        "Save the file in Files. On a computer, put it in iCloud Drive to reach it on your iPhone.",
+                        "Tap Add EPUB from Files. For a Safari download, look in Browse → iCloud Drive → Downloads or On My iPhone → Downloads.",
+                        "Choose the .epub. Tap Chapters to pick your place, then Use on G2 to read on your glasses."
+                    ])
+                    Footnote("ClawLens keeps the text and your place on this iPhone. It skips illustrations and supports up to 3 MB of book text. Keep the original file separately.")
+                    Button("Add EPUB from Files", systemImage: "folder") { add() }.buttonStyle(ActionStyle())
+                }.padding(20)
+            }.background(Color.canvas.ignoresSafeArea()).navigationTitle("Which ebooks work?")
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar { Button("Done") { dismiss() } }
         }
     }
 }

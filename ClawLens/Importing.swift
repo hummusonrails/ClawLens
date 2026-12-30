@@ -7,7 +7,7 @@ import Vision
 import SwiftUI
 
 enum Importer {
-    static let types: [UTType] = [.plainText, .pdf, .epub]
+    static let types: [UTType] = [.plainText, .pdf]
 
     static func document(_ url: URL) async throws -> Reading {
         let scoped = url.startAccessingSecurityScopedResource()
@@ -34,7 +34,9 @@ enum Importer {
             }
             return try Reading(title: title, text: body, source: .document)
         case "epub":
-            return try Reading(title: title, text: EPUB.read(data), source: .book)
+            return try EPUB.read(data, fallbackTitle: title)
+        case "acsm":
+            throw ReadingError.lockedBook
         default:
             guard data.count <= Reading.byteLimit, var body = String(data: data, encoding: .utf8) else {
                 throw ReadingError.unsupported
@@ -89,13 +91,16 @@ enum Importer {
 struct ScriptFile: FileDocument {
     static var readableContentTypes: [UTType] { [.plainText] }
     let text: String
-    init(_ text: String) { self.text = text }
+    private var filename: String?
+    init(_ text: String, filename: String? = nil) { self.text = text; self.filename = filename }
     init(configuration: ReadConfiguration) throws {
         guard let data = configuration.file.regularFileContents, let text = String(data: data, encoding: .utf8)
         else { throw ReadingError.unsupported }
         self.text = text
     }
     func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper {
-        FileWrapper(regularFileWithContents: Data(text.utf8))
+        let file = FileWrapper(regularFileWithContents: Data(text.utf8))
+        file.preferredFilename = filename
+        return file
     }
 }

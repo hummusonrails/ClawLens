@@ -11,10 +11,33 @@ struct HandOff: View {
     @State private var preparedFrom: Bool?
     @State private var part = 0
     @State private var export = false
+    @State private var exportAll = false
     @State private var notify = false
     @State private var board = false
     @State private var message: String?
     @State private var busy = false
+
+    init(reading: Reading, cards: [Reading.Card], resume: @escaping (Int) -> Void) {
+        self.reading = reading
+        self.cards = cards
+        self.resume = resume
+        _fromHere = State(initialValue: reading.source == .book && reading.position > 0)
+    }
+
+    private var isBook: Bool { reading.source == .book }
+    private func filename(_ index: Int) -> String {
+        // File providers receive a display name, never a path from the EPUB.
+        let safe = reading.title.split { !$0.isLetter && !$0.isNumber }.joined(separator: " ")
+        let base = isBook && !safe.isEmpty && safe.utf8.count <= 160 ? safe : "Reading"
+        return parts.count > 1 ? base + String(format: " - %02d of %02d", index + 1, parts.count) : base
+    }
+
+    private var interactive: some View {
+        Button { board = true } label: {
+            RowLink(title: "Interactive board", detail: isBook ? "Swipe or play from here with your bridge" : "Swipe from this card in Even Hub",
+                    symbol: "rectangle.stack", tone: Shade.lilac.color)
+        }.buttonStyle(.plain)
+    }
 
     var body: some View {
         NavigationStack {
@@ -22,33 +45,38 @@ struct HandOff: View {
                 VStack(alignment: .leading, spacing: 20) {
                     Text("Read on G2").font(.system(.largeTitle, design: .rounded, weight: .bold))
                         .accessibilityAddTraits(.isHeader)
-                    Button { board = true } label: {
-                        RowLink(title: "Interactive board", detail: "Swipe from this card in Even Hub", symbol: "rectangle.stack", tone: Shade.lilac.color)
-                    }.buttonStyle(.plain)
+                    if !isBook { interactive }
                     VStack(alignment: .leading, spacing: 16) {
                         Label("Even Teleprompt", systemImage: "text.alignleft").font(.title3.bold())
                             .labelStyle(AdaptiveLabel()).accessibilityAddTraits(.isHeader)
-                        Text("Save a text file and import it in Even. Swipe your temple or ring to move through the full reading.")
+                        Text(isBook
+                             ? "Save the text below. In Even → Teleprompt, import the file and choose Manual. Put your phone away and swipe your temple or ring to read."
+                             : "Save a text file and import it in Even. Swipe your temple or ring to move through the full reading.")
                             .font(.subheadline).foregroundStyle(Color.quiet)
                         if reading.position > 0 {
-                            Toggle("Start at card \(reading.position + 1)", isOn: $fromHere)
+                            Toggle(isBook ? "Start at my place" : "Start at card \(reading.position + 1)", isOn: $fromHere)
                                 .font(.subheadline.bold())
-                        }
-                        if parts.count > 1 {
-                            Picker("Section", selection: $part) {
-                                ForEach(parts.indices, id: \.self) { i in
-                                    Text("Part \(i+1) of \(parts.count)").tag(i)
-                                }
+                            if isBook && fromHere {
+                                Text([reading.chapter?.title, "Card \(reading.position + 1)"].compactMap { $0 }.joined(separator: "  ·  "))
+                                    .font(.subheadline).foregroundStyle(Color.accentInk)
                             }
-                            Text("Save one part at a time to fit Even’s script limit.").font(.footnote)
                         }
-                        Button { export = true } label: { Label("Save text to Files", systemImage: "square.and.arrow.up") }
-                            .buttonStyle(ActionStyle()).disabled(parts.isEmpty || preparedFrom != fromHere)
+                        if isBook && parts.count > 1 {
+                            Text("Even has a script size limit. Save all \(parts.count) text files together, then import them in order, starting with part 01.")
+                                .font(.subheadline).foregroundStyle(Color.quiet)
+                            Button("Save all \(parts.count) parts to Files", systemImage: "square.and.arrow.up") { exportAll = true }
+                                .buttonStyle(ActionStyle()).disabled(preparedFrom != fromHere)
+                            DisclosureGroup("Save just one part") { singleExport }
+                        } else {
+                            singleExport
+                        }
+                        if isBook { Footnote("Even tracks its own position. To continue back here, use Chapters or search for a phrase.") }
                         NavigationLink { PromptGuide() } label: {
                             Label("How to import in Even", systemImage: "questionmark.circle")
                                 .font(.subheadline.bold()).frame(maxWidth: .infinity, minHeight: 44)
                         }
                     }.roundCard()
+                    if isBook { interactive }
                     VStack(alignment: .leading, spacing: 14) {
                         HStack {
                             Kicker("Card \(reading.position+1)")
@@ -81,11 +109,20 @@ struct HandOff: View {
                 .sheet(isPresented: $board) { ShareBoard(excerpt: .init(reading: reading, cards: cards, resume: resume)) }
                 .fileExporter(isPresented: $export,
                               document: ScriptFile(parts.indices.contains(part) ? parts[part] : ""),
-                              contentType: .plainText, defaultFilename: parts.count > 1 ? "Reading-\(part+1)" : "Reading") { result in
+                              contentType: .plainText, defaultFilename: filename(part)) { result in
                     switch result {
                     case .success:
                         message = "In Even, open Teleprompt and import the saved text file. Choose Manual for swipe controls."
                     case .failure: message = "Couldn’t save the file. Check your storage and try again."
+                    }
+                }
+                .fileExporter(isPresented: $exportAll, documents: parts.indices.map { i in
+                    ScriptFile(parts[i], filename: filename(i) + ".txt")
+                }, contentType: .plainText) { result in
+                    switch result {
+                    case .success(let urls) where urls.count == parts.count:
+                        message = "In Even → Teleprompt, import part 01 and choose Manual. Switch to the next part when you reach the end."
+                    default: message = "Couldn’t save every part. Check Files or save one part at a time."
                     }
                 }
                 .confirmationDialog("Send this card in 8 seconds?", isPresented: $notify, titleVisibility: .visible) {
@@ -119,6 +156,18 @@ struct HandOff: View {
                     } catch { if !Task.isCancelled { message = error.localizedDescription } }
                 }
         }
+    }
+    @ViewBuilder private var singleExport: some View {
+        if parts.count > 1 {
+            Picker("Section", selection: $part) {
+                ForEach(parts.indices, id: \.self) { i in
+                    Text("Part \(i+1) of \(parts.count)").tag(i)
+                }
+            }
+            if !isBook { Text("Save one part at a time to fit Even’s script limit.").font(.footnote) }
+        }
+        Button { export = true } label: { Label("Save text to Files", systemImage: "square.and.arrow.up") }
+            .buttonStyle(ActionStyle()).disabled(parts.isEmpty || preparedFrom != fromHere)
     }
 }
 
