@@ -31,10 +31,7 @@ final class ReaderFlowTests: XCTestCase {
         let coldStartTimeout: TimeInterval = 30
         let stage = app.buttons["Present on two screens"]
         XCTAssertTrue(stage.waitForExistence(timeout: coldStartTimeout))
-        if !stage.isHittable {
-            app.swipeUp()
-            XCTAssertTrue(stage.wait(for: \.isHittable, toEqual: true, timeout: 6))
-        }
+        // Let XCTest scroll the button into view, including at larger text sizes.
         stage.tap()
         let preview = app.buttons["Preview cards"]
         XCTAssertTrue(preview.wait(for: \.isHittable, toEqual: true, timeout: coldStartTimeout),
@@ -146,15 +143,20 @@ final class ReaderFlowTests: XCTestCase {
         app.buttons["Connect OpenClaw"].tap()
         let address = app.textFields["Private HTTPS server address"]
         XCTAssertTrue(address.waitForExistence(timeout: 10))
+        // Finish each edit before switching between URL and secure keyboards.
+        let keyboard = app.keyboards.firstMatch
         address.tap()
-        address.typeText("https://example.invalid")
+        address.typeText("https://example.invalid\n")
+        XCTAssertTrue(keyboard.waitForNonExistence(timeout: 10))
         let secret = app.secureTextFields.firstMatch
         let initial = secret.value as? String
         secret.tap()
-        secret.typeText("synthetic")
+        secret.typeText("synthetic\n")
+        XCTAssertTrue(keyboard.waitForNonExistence(timeout: 10))
         XCTAssertNotEqual(secret.value as? String, initial)
         address.tap()
         address.typeText("/new")
+        XCTAssertTrue((address.value as? String)?.contains("/new") == true)
         XCTAssertEqual(secret.value as? String, initial)
     }
 }
