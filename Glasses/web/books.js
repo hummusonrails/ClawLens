@@ -1,12 +1,13 @@
 // The shelf and the page being read. Books are laid out once, on the phone.
 import { BookError, openText } from './epub.js'
 import { tiles, typeset } from './pages.js'
+import { call } from './server.js'
 import { back, draw, menu, note, push, top } from './stage.js'
 import { dropBook, identify, loadBook, paces, save, state, storeBook } from './store.js'
 
 const place = book => 'Page ' + (book.at + 1) + ' of ' + book.count
 
-export async function add(file, active = () => true) {
+export async function add(file, active = () => true, page = 0) {
   const found = await openText(file, active)
   const { title, author, text, chapters } = typeof found === 'string'
     ? { title:file.name.replace(/\.txt$/i, ''), author:'', text:found, chapters:[] } : found
@@ -14,13 +15,41 @@ export async function add(file, active = () => true) {
   const before = state.books.find(book => book.id === id)
   // Follow the same passage, even if the phone's font has changed since.
   let at = 0
-  while (before && layout.starts[at + 1] <= before.offset) at++
+  if (page) at = Math.min(page, layout.starts.length) - 1
+  else while (before && layout.starts[at + 1] <= before.offset) at++
   try { await storeBook(id, layout) }
   catch { throw new BookError('This iPhone has no room for the book. Free some space and add it again.') }
   const book = { id, title, author, at, offset:layout.starts[at], count:layout.starts.length }
   state.books = [book, ...state.books.filter(other => other.id !== id)]
   await save()
   return book
+}
+
+// Picks up a book sent from the computer, once, when Books opens. Books stays
+// usable without a connection, so an unreachable computer isn't mentioned.
+export async function receive(shelf) {
+  if (!state.linked) return
+  const sent = await call('/book').catch(() => ({}))
+  if (!sent.id || sent.id === state.sent || top() !== shelf) return
+  const name = sent.name.replace(/\.\w+$/, '')
+  const waiting = note({ title:'Books', body:'Getting ' + name + ' from your computer…', tap() {} })
+  const active = () => top() === waiting
+  push(waiting)
+  let book, problem
+  try {
+    const file = await call('/book/file?id=' + sent.id, { file:true })
+    if (active()) book = await add(new File([file], sent.name), active, sent.page)
+  } catch (error) { problem = error }
+  if (!active()) return
+  // A book that can't be read is not offered again. A lost connection is.
+  if (book || problem instanceof BookError) {
+    state.sent = sent.id
+    await save().catch(() => {})
+    if (!active()) return
+  }
+  back()
+  if (book) await read(book)
+  else push(note({ title:name, body:problem instanceof BookError ? problem.message : problem.message + '\n\nOpen Books again to retry.' }))
 }
 
 export async function remove(book) {

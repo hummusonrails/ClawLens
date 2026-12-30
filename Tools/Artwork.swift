@@ -24,6 +24,7 @@ struct Random {
 final class Poster {
     let context: CGContext
     let header: Bool
+    let social: Bool
     let mascot: CGImage?
     let size: CGSize
     let sea = 0x081c2a
@@ -32,10 +33,11 @@ final class Poster {
     let orange = 0xff8857
     var random = Random(seed: 210)
 
-    init(header: Bool, mascot: CGImage? = nil) {
+    init(header: Bool, mascot: CGImage? = nil, social: Bool = false) {
         self.mascot = mascot
+        self.social = social
         self.header = header
-        let width = 3840, height = header ? 1646 : 2560
+        let width = 3840, height = social ? 1920 : header ? 1646 : 2560
         size = CGSize(width: width, height: height)
         context = CGContext(data: nil, width: width, height: height, bitsPerComponent: 8,
                             bytesPerRow: 4 * width, space: space, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)!
@@ -127,7 +129,7 @@ final class Poster {
         }
         if let mascot {
             satellite(mascot)
-        } else {
+        } else if !social {
             glow(1230,-290,218,orange,0.43)
             dot(1230,-290,42,orange)
             glow(1218,-305,36,0xfff2af,0.72)
@@ -274,7 +276,9 @@ final class Poster {
     }
 
     func glasses() {
-        let scale: F = header ? 0.90 : 1.31
+        // StoreArt.swift writes the display on these lenses. Keep the two placements the same.
+        if social { context.translateBy(x: 840, y: -105) }
+        let scale: F = social ? 1.15 : header ? 0.90 : 1.31
         context.scaleBy(x: scale, y: scale)
         context.translateBy(x: 0, y: -13)
         context.rotate(by: -6.5 * .pi / 180)
@@ -307,6 +311,10 @@ final class Poster {
             context.addPath(both)
             context.clip()
             daylight()
+            if social {
+                context.setFillColor(paint(0x04191f, 0.60))
+                context.fill(R(x: -700, y: -270, width: 1400, height: 600))
+            }
         }
         let bridge = CGMutablePath()
         bridge.move(to: P(x: -68, y: -32))
@@ -342,9 +350,9 @@ final class Poster {
         sky()
         valley()
         hold { glasses() }
-        let directory = URL(fileURLWithPath: mascot == nil ? ".build/Creative" : ".build/Brand", isDirectory: true)
+        let directory = URL(fileURLWithPath: mascot == nil && !social ? ".build/Creative" : ".build/Brand", isDirectory: true)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        let name = mascot == nil ? (header ? "header" : "search") : "ClawLens-OpenClaw"
+        let name = social ? "social" : mascot == nil ? (header ? "header" : "search") : "ClawLens-OpenClaw"
         func save(_ image: CGImage, _ path: URL) {
             let target = CGImageDestinationCreateWithURL(path as CFURL, UTType.png.identifier as CFString, 1, nil)!
             CGImageDestinationAddImage(target, image, nil)
@@ -354,6 +362,7 @@ final class Poster {
         save(image,directory.appendingPathComponent(name + ".png"))
         let proof = URL(fileURLWithPath: ".build/Proofs", isDirectory: true)
         try FileManager.default.createDirectory(at: proof, withIntermediateDirectories: true)
+        if social { return }
         let safe = header ? R(x:1097,y:493,width:1646,height:661) : R(x:836,y:765,width:2168,height:1030)
         var crops = [(name,R(origin:.zero,size:size),960),(name+"-crop",safe,503)]
         if mascot != nil { crops.append(("panorama", R(x:0,y:95,width:3840,height:1456),1800)) }
@@ -377,3 +386,4 @@ guard let source = CGImageSourceCreateWithURL(kit as CFURL, nil),
     fatalError("Missing OpenClaw kit file")
 }
 try Poster(header: true, mascot: mark).finish()
+try Poster(header: true, social: true).finish()

@@ -3,7 +3,9 @@
 ## 1.1.0
 
 - Open ClawLens from the G2 menu to speak to your own OpenClaw, see the day, mail and news, read EPUBs and use checklists, cue cards and a timer. One [setup command](Glasses/README.md) connects it to your computer.
+- [Send a book from your computer](Glasses/README.md#send-a-book-from-your-computer) and choose the page it opens on.
 - Add a DRM-free EPUB from Files, check compatible editions in the app, jump to a chapter and resume from the shelf. Save numbered Teleprompt files together or read a selection on a paired interactive board and bring your place back to iPhone.
+- The [license](LICENSE) lets you upload a copy you build to your own Even account for your own glasses.
 
 ## 1.0.0
 

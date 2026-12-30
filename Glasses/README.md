@@ -37,6 +37,14 @@ If it stops, fix what it names and run it again. It picks up where it left off.
 
 To add books, lists and saved questions, open ClawLens in the Even app on your phone.
 
+## Send a book from your computer
+
+```sh
+node Glasses/setup.mjs book ~/Downloads/book.epub
+```
+
+Then open **Books** on G2. ClawLens gets the book once and opens it. Add `--page 120` to start there, or send a book again with a page to move your place.
+
 ## Change what it does
 
 Set any of these on the computer, then use ClawLens as usual.
@@ -67,7 +75,7 @@ After an update, install the new version from **Me → Beta tester**. Remove del
 - The glasses make their own key. OpenClaw answers only after you approve the matching characters on your computer, and one pair is linked at a time.
 - Linked glasses can ask your agent for anything it can do. Pick a more limited agent with the `agent` setting. To unlink, open ClawLens in the Even app.
 - The microphone is on only after you choose **Speak**. The speech service set up in OpenClaw turns the recording into text. Setup tests it and picks another one you already use if the first fails.
-- Books and lists stay on your phone.
+- Books and lists stay on your phone. The last book you send from the computer also stays in OpenClaw's folder there, until you send another, unlink or remove ClawLens.
 
 ## Without Tailscale
 

@@ -7,7 +7,7 @@ import { save, state } from './store.js'
 export class Unlinked extends Error {}
 export const host = address && new URL(address).host
 
-export async function call(path, { post = false, json, audio } = {}) {
+export async function call(path, { post = false, json, audio, file = false } = {}) {
   if (!address) throw new Error('Run setup on the computer with OpenClaw to use this.')
   if (!state.token) {
     const bytes = crypto.getRandomValues(new Uint8Array(32))
@@ -21,8 +21,9 @@ export async function call(path, { post = false, json, audio } = {}) {
   try {
     answer = await fetch(address + '/clawlens-g2' + path, {
       method:post ? 'POST' : 'GET', headers, body:audio ?? (json && JSON.stringify(json)),
-      cache:'no-store', signal:AbortSignal.timeout(25_000),
+      cache:'no-store', signal:AbortSignal.timeout(file ? 120_000 : 25_000),
     })
+    if (file && answer.ok) return await answer.blob()
     value = await answer.text()
   } catch {
     throw new Error('Can’t reach your computer. Check that it’s awake and that Tailscale is on, there and on this phone.')

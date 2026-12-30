@@ -56,7 +56,7 @@ async function keep() {
   shelf()
 }
 
-function shelf() {
+export function shelf() {
   places.clear()
   el('books').replaceChildren(...state.books.map(book => {
     const row = make('li'), text = make('div')

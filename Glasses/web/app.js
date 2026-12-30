@@ -1,5 +1,5 @@
 import { ask, kept } from './ask.js'
-import { latest, shelf } from './books.js'
+import { latest, receive, shelf } from './books.js'
 import * as hub from './hub.js'
 import { news } from './news.js'
 import * as phone from './phone.js'
@@ -9,6 +9,12 @@ import { back, close, draw, menu, onDraw, push, time, top } from './stage.js'
 import { load, state } from './store.js'
 import { lists, remaining, ring, timer } from './tools.js'
 
+function books() {
+  const scene = shelf()
+  push(scene)
+  void receive(scene).then(phone.shelf)
+}
+
 const home = menu({
   title:'ClawLens', meta:() => time(Date.now()), footer:'Swipe   ·   Tap to open   ·   Double tap to exit',
   rows:() => [
@@ -16,7 +22,7 @@ const home = menu({
     { name:'Today', detail:'Your calendar and what’s due.', open:() => push(kept('today', 'Today')) },
     { name:'Mail', detail:'New mail that matters.', open:() => push(kept('mail', 'Mail')) },
     { name:'News', detail:'Headlines from your feeds.', open:() => push(news()) },
-    { name:'Books', detail:latest(), open:() => push(shelf()) },
+    { name:'Books', detail:latest(), open:books },
     { name:'Lists', detail:state.lists.map(list => list.title).join('\n') || 'Checklists and cue cards.', open:() => push(lists()) },
     { name:'Timer', detail:remaining() || 'Pick a length.', open:() => push(timer()) },
   ],

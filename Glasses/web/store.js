@@ -6,7 +6,7 @@ import { readSetting, writeSetting } from './hub.js'
 const slot = 'clawlens.v1'
 export const paces = [6, 9, 12, 15, 20, 30]
 export let state = {
-  books:[], pace:12, token:'', linked:false,
+  books:[], pace:12, token:'', linked:false, sent:'',
   lists:[
     { id:'pitch', kind:'cues', title:'Quick pitch', cards:[
       { text:'Start with the problem. Who feels it?' }, { text:'Show the one thing that changes.' }, { text:'Ask for the next step.' }] },

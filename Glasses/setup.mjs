@@ -1,13 +1,14 @@
 #!/usr/bin/env node
 // Puts ClawLens on your own G2, connected to your own OpenClaw.
 //   node setup.mjs           set up, or update after pulling a new version
+//   node setup.mjs book FILE send a book to Books on G2
 //   node setup.mjs status    show what is running
 //   node setup.mjs remove    take everything back out
 import { spawnSync } from 'node:child_process'
 import { createHash, randomBytes } from 'node:crypto'
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { homedir, tmpdir } from 'node:os'
-import { dirname, join } from 'node:path'
+import { basename, dirname, join } from 'node:path'
 import { createInterface } from 'node:readline/promises'
 import { parseArgs } from 'node:util'
 import { openLink } from './plugin/link.js'
@@ -348,6 +349,19 @@ Glasses you link can ask your OpenClaw agent for anything you could ask it yours
   console.log('\nLinked. On your G2, choose Ask and say something.')
 }
 
+function sendBook(path, page) {
+  if (!path) stop('Name the book: node setup.mjs book ~/Downloads/book.epub')
+  if (!/\.(epub|txt)$/i.test(path)) stop('Choose an EPUB without copy protection, or a plain text file.')
+  if (page !== undefined && !/^[1-9]\d{0,5}$/.test(page)) stop('--page needs a page number, like --page 120')
+  const file = statSync(path, { throwIfNoEntry:false })
+  if (!file?.isFile()) stop('There is no file at ' + path)
+  if (file.size > 64 * 1024 * 1024) stop('This book is over 64 MB, which is more than ClawLens can open.')
+  const glasses = openLink(findOpenClaw().state)
+  if (!glasses.linked()) stop('No glasses are linked yet. Run: node setup.mjs')
+  glasses.send(basename(path), page ? Number(page) : null, readFileSync(path))
+  done('Ready. Open Books on your G2 to read it' + (page ? ' from page ' + page : '') + '.')
+}
+
 async function show() {
   const claw = findOpenClaw(), { saved } = memory(claw.state)
   if (!saved.id) return console.log('ClawLens isn’t set up here yet. Run: node setup.mjs')
@@ -394,11 +408,12 @@ async function remove() {
 try {
   if (process.platform === 'win32') stop('On Windows, run this inside WSL, where OpenClaw runs.')
   const { values, positionals:[verb = 'setup', ...rest] } = parseArgs({
-    allowPositionals:true, options:{ url:{ type:'string' }, help:{ type:'boolean', short:'h' } },
+    allowPositionals:true, options:{ url:{ type:'string' }, page:{ type:'string' }, help:{ type:'boolean', short:'h' } },
   })
-  const jobs = { setup:() => setUp(values.url), status:show, remove }
-  if (values.help || rest.length || !jobs[verb]) {
+  const jobs = { setup:() => setUp(values.url), book:() => sendBook(rest[0], values.page), status:show, remove }
+  if (values.help || rest.length > (verb === 'book') || !Object.hasOwn(jobs, verb)) {
     console.log('node setup.mjs           Set up ClawLens on G2, or update it\n' +
+      'node setup.mjs book FILE Send an EPUB to Books on G2. Add --page 120 to open it there\n' +
       'node setup.mjs status    Show what is running\n' +
       'node setup.mjs remove    Take everything back out\n\n' +
       '--url https://claw.example.com    Use your own private HTTPS address instead of Tailscale')

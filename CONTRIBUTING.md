@@ -47,6 +47,6 @@ Maintainers review the change, run the relevant checks and may suggest a smaller
 
 ## Contribution terms
 
-ClawLens is source-available for **noncommercial use only**. Read the [ClawLens Noncommercial License 1.0](LICENSE) before contributing. You keep your copyright. By submitting a contribution you agree to make it available under that same license. Only submit work you have the right to share, and identify any third-party material and its terms.
+ClawLens is source-available for **noncommercial use only**. Read the [ClawLens Noncommercial License 1.1](LICENSE) before contributing. You keep your copyright. By submitting a contribution you agree to make it available under that same license. Only submit work you have the right to share, and identify any third-party material and its terms.
 
 The official App Store download is separately licensed. A repository contribution does not automatically grant separate App Store distribution rights. Maintainers must obtain any additional permission needed from the contributor before including that contribution in the official app.

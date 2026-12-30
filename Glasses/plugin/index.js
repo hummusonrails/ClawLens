@@ -29,7 +29,7 @@ async function body(req, limit) {
 export default definePluginEntry({
   id:'clawlens',
   name:'ClawLens',
-  description:'Questions, news and voice for ClawLens on Even G2',
+  description:'Questions, news, books and voice for ClawLens on Even G2',
   register(api) {
     // The reply goes out once, when the turn ends, so commands are waited for.
     api.on('before_tool_call', (event, ctx) => {
@@ -63,6 +63,8 @@ export default definePluginEntry({
       }
       if (!linked) return null
       if (path === '/unlink' && post) { ask.forget(); link.forget(); return { state:'forgotten' } }
+      if (path === '/book') return link.sent() ?? {}
+      if (path === '/book/file') return link.file(query.get('id'))
       if (path === '/news') return news(api.pluginConfig?.feeds)
       if (path === '/answer') {
         return await ask.answer(query.get('id')) ?? { state:'failed', answer:'That answer is no longer here. Ask again.' }
@@ -82,8 +84,9 @@ export default definePluginEntry({
         const { origin } = req.headers
         const headers = { 'Cache-Control':'no-store', 'X-Content-Type-Options':'nosniff', Vary:'Origin' }
         const send = (status, value) => {
-          res.writeHead(status, value ? { ...headers, 'Content-Type':'application/json' } : headers)
-          res.end(value && JSON.stringify(value))
+          const file = Buffer.isBuffer(value)
+          res.writeHead(status, value ? { ...headers, 'Content-Type':file ? 'application/octet-stream' : 'application/json' } : headers)
+          res.end(file ? value : value && JSON.stringify(value))
           return true
         }
         if (origin !== undefined) {

@@ -103,6 +103,6 @@ make interop  # Exercise the app and bridge together
 
 ## License
 
-**Noncommercial use only.** The [ClawLens Noncommercial License 1.0](LICENSE) covers this source, forks and builds made from it. You may study, modify and share it under the same terms. Internal business use, consulting, resale and commercial services are prohibited.
+**Noncommercial use only.** The [ClawLens Noncommercial License 1.1](LICENSE) covers this source, forks and builds made from it. You may study, modify and share it under the same terms. Internal business use, consulting, resale and commercial services are prohibited.
 
 The official App Store download has separate terms. ClawLens is an independent project by Yalla DevRel LLC. OpenClaw and Even Realities retain their own names and marks. See the [artwork notices](Docs/Artwork.md) and [release notes](CHANGELOG.md).

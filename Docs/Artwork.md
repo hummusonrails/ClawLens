@@ -22,6 +22,10 @@ The red satellite in the [landscape](Images/panorama.png) uses the original
 `Tools/Artwork.swift` draws the sky, orbit, glasses and reflections around
 the unmodified image in `.github/OpenClawMascot.png`.
 
+The [share image](Images/clawlens.png) shows the light lettering beside the
+project's own glasses illustration. `Tools/Artwork.swift` draws its landscape
+and `Tools/StoreArt.swift` adds the text.
+
 The [upstream MIT license](https://github.com/openclaw/carapace/blob/e00b00baa81ce88840300192342dcc306732d669/LICENSE)
 allows copying and redistribution with this notice. The notice is also
 available in Settings → About ClawLens → OpenClaw artwork.

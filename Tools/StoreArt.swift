@@ -318,12 +318,35 @@ for (index, story) in series.enumerated() {
 }
 
 let social = Canvas(1280, 640)
-social.field("glasses")
-social.glow(190, 375, 740, 0x00171d, 0.78)
-social.phone("home", 994, 80, 429, tilt: 6)
-social.picture(image(iconPath), Rect(x: 77, y: 109, width: 124, height: 124), 29)
-social.write("ClawLens", 79, 374, 136, 622, paper, left: true)
-social.write("OpenClaw on your G2.", 78, 475, 67, 645, dew, kind: "italic", track: -0.03, left: true)
+// Tools/Artwork.swift draws the landscape and the glasses. Run it first.
+social.picture(image(folder + "/Brand/social.png"), Rect(x: 0, y: 0, width: 1280, height: 640))
+social.glow(150, 300, 660, 0x03151d, 0.90)
+social.glow(330, 640, 560, 0x03151d, 0.88)
+social.local {
+    social.c.translateBy(x: 920, y: 285)
+    social.c.scaleBy(x: 1.15 / 3, y: 1.15 / 3)
+    social.c.translateBy(x: 0, y: -13)
+    social.c.rotate(by: -6.5 * .pi / 180)
+    let green = 0x5cff7d
+    for left: F in [-578, 158] {
+        social.c.setShadow(offset: .zero, blur: 14, color: color(green, 0.75))
+        social.disc(left + 17, -50, 17, green)
+        social.write("MY DAY", left + 54, -27, 66, 330, green, kind: "mono", track: 0.02, left: true)
+        social.c.setFillColor(color(green, 0.45))
+        social.c.fill(Rect(x: left, y: 8, width: 420, height: 5))
+        social.c.setFillColor(color(green))
+        social.c.fill(Rect(x: left, y: 5, width: 130, height: 11))
+        social.write("Day brief", left, 88, 66, 420, green, kind: "mono", track: -0.01, left: true)
+    }
+}
+social.picture(image(iconPath), Rect(x: 72, y: 84, width: 112, height: 112), 26)
+social.write("ClawLens", 72, 322, 124, 540, paper, left: true)
+social.write("OpenClaw on your G2.", 73, 398, 54, 520, dew, kind: "italic", track: -0.03, left: true)
+social.picture(image("ClawLens/Assets.xcassets/ClawLight.imageset/OpenClawLight.png"),
+               Rect(x: 62, y: 503, width: 324, height: 324 * 234 / 1024))
+social.c.setFillColor(color(paper, 0.42))
+social.c.fill(Rect(x: 412, y: 514, width: 2, height: 52))
+social.write("Even Realities G2", 440, 552, 35, 330, paper, left: true)
 social.finish("Media/clawlens", proofWidth: 640)
 for key in ["home", "studio", "library", "reader", "ask", "second", "glasses", "stage", "practice", "focus", "desk", "meeting", "tools", "mail", "scout"] {
     let preview = Canvas(440, 956)

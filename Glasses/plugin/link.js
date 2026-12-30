@@ -1,7 +1,7 @@
 // One pair of glasses, approved once on this computer. The glasses keep a random
 // key; only its hash is stored here. setup.mjs reads and answers the same files,
 // so approving needs access to this computer's OpenClaw folder and nothing else.
-import { createHash, randomInt, timingSafeEqual } from 'node:crypto'
+import { createHash, randomInt, randomUUID, timingSafeEqual } from 'node:crypto'
 import { mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
@@ -50,8 +50,24 @@ export function openLink(dir) {
       rmSync(join(dir, 'request.json'), { force:true })
       return true
     },
+    // The last book sent with setup.mjs. The file goes first, so a book that is
+    // listed is always complete.
+    send(name, page, data) {
+      const id = randomUUID()
+      writeFileSync(join(dir, 'book-' + id), data, { mode:0o600 })
+      const before = read('book.json')
+      write('book.json', { id, name, page })
+      if (before) rmSync(join(dir, 'book-' + before.id), { force:true })
+    },
+    sent: () => read('book.json'),
+    file(id) {
+      const book = read('book.json')
+      return book && book.id === id ? readFileSync(join(dir, 'book-' + id)) : undefined
+    },
     forget() {
-      for (const name of ['request.json', 'linked.json']) rmSync(join(dir, name), { force:true })
+      const book = read('book.json')
+      if (book) rmSync(join(dir, 'book-' + book.id), { force:true })
+      for (const name of ['request.json', 'linked.json', 'book.json']) rmSync(join(dir, name), { force:true })
     },
   }
 }
