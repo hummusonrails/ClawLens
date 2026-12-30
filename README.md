@@ -6,6 +6,8 @@
 
 <p align="center"><strong>OpenClaw on Even Realities G2</strong><br>Build a board on iPhone. Take it to G2.</p>
 
+<p align="center"><strong><a href="https://apps.apple.com/us/app/clawlens-for-g2/id6852341595">Download on the App Store</a></strong></p>
+
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Noncommercial%20only-116551?style=flat-square" alt="Strictly noncommercial source license"></a>
   <img src="https://img.shields.io/badge/Swift-5-BC4323?style=flat-square" alt="Swift 5 language mode">
@@ -17,7 +19,7 @@
 <p align="center">
   <a href="Docs/Gallery.md">Gallery</a> ·
   <a href="Docs/Getting-started.md">Guide</a> ·
-  <a href="#quick-start">Quick Start</a> ·
+  <a href="#build-from-source">Build from source</a> ·
   <a href="Bridge/README.md">Bridge</a>
 </p>
 
@@ -45,6 +47,10 @@
 <p align="center"><a href="Docs/Gallery.md">See seven views through G2 →</a></p>
 
 ## Quick Start
+
+[Download ClawLens for G2 on the App Store](https://apps.apple.com/us/app/clawlens-for-g2/id6852341595) for iPhone (iOS 17 or later). You can try the local tools offline; see [Connect Your Glasses](#connect-your-glasses) to set up G2 and live assistant features.
+
+### Build from source
 
 From a checkout on a Mac with Xcode 26 or later and an iPhone simulator, run the following command.
 
