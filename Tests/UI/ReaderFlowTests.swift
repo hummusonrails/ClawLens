@@ -27,12 +27,18 @@ final class ReaderFlowTests: XCTestCase {
 
     func testAudienceAndVoiceSharingStartOff() {
         let app = launch(["-preview-slides"])
+        // The first accessibility snapshot on a fresh CI simulator can take over 15 seconds.
+        let coldStartTimeout: TimeInterval = 30
         let stage = app.buttons["Present on two screens"]
-        XCTAssertTrue(stage.waitForExistence(timeout: 15))
-        if !stage.isHittable { app.swipeUp() }
+        XCTAssertTrue(stage.waitForExistence(timeout: coldStartTimeout))
+        if !stage.isHittable {
+            app.swipeUp()
+            XCTAssertTrue(stage.wait(for: \.isHittable, toEqual: true, timeout: 6))
+        }
         stage.tap()
         let preview = app.buttons["Preview cards"]
-        XCTAssertTrue(preview.waitForExistence(timeout: 6))
+        XCTAssertTrue(preview.wait(for: \.isHittable, toEqual: true, timeout: coldStartTimeout),
+                      preview.exists ? "Preview cards never became tappable" : "Preview cards did not appear")
         preview.tap()
         for title in ["Allow voice access in Even AI", "Enable an audience screen"] {
             let toggle = app.switches[title].firstMatch
